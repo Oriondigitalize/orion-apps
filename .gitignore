@@ -1,0 +1,16 @@
+# Só a tela vai para o GitHub. Nada de dado, senha ou chave.
+*.log
+*.env
+.env*
+*.key
+*.pem
+*.dpapi
+acesso.json
+admin*.json
+*senha*
+*LEIA-E-APAGUE*
+data/
+dados/
+LevaAi-dados/
+OrionApps-dados/
+node_modules/

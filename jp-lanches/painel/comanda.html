@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta name="orion-cliente" content="jp-lanches"><meta name="orion-servidor" content="../servidor.json"><script src="../../_comum/orion-api.js"></script>
+<meta charset="utf-8">
+<title>Comanda · JP Lanches</title>
+<!-- Comanda para impressora térmica de 80 mm. No computador da cozinha, o Chrome aberto com
+     --kiosk-printing imprime sem abrir a janela de impressão (impressora térmica como padrão do Windows). -->
+<style>
+@page { size: 80mm auto; margin: 0; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { width: 80mm; padding: 4mm 4mm 8mm; font: 13px/1.35 'Courier New', monospace; color: #000; background: #fff; }
+.c { text-align: center; }
+.loja { font: 900 22px/1.1 Arial Black, Arial, sans-serif; letter-spacing: 1px; }
+.num { font: 900 30px/1 Arial Black, Arial, sans-serif; margin: 6px 0 2px; }
+.tipo { display: inline-block; border: 2px solid #000; padding: 2px 8px; font-weight: 900; font-size: 15px; margin: 4px 0; }
+hr { border: 0; border-top: 1px dashed #000; margin: 7px 0; }
+.it { display: flex; justify-content: space-between; gap: 6px; font-weight: 700; font-size: 14px; margin-top: 4px; }
+.det { padding-left: 14px; font-size: 13px; }
+.det::before { content: '» '; }
+.tot { display: flex; justify-content: space-between; font: 900 17px Arial, sans-serif; margin-top: 4px; }
+.obs { border: 2px solid #000; padding: 4px 6px; margin-top: 6px; font-weight: 700; }
+.peq { font-size: 11px; }
+.tela { font-family: system-ui, sans-serif; text-align: center; margin-top: 10px; color: #666; }
+@media print { .tela { display: none; } }
+</style>
+<link rel="manifest" href="manifest.webmanifest">
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})</script>
+</head>
+<body>
+<div id="c">carregando…</div>
+<script>
+const q = new URLSearchParams(location.search);
+const brl = (v) => 'R$ ' + Number(v || 0).toFixed(2).replace('.', ',');
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const pag = { pix: 'PIX', cartao: 'CARTÃO (maquininha)', dinheiro: 'DINHEIRO' };
+fetch('/api/pedidos/' + encodeURIComponent(q.get('id'))).then((r) => r.json()).then((p) => {
+  const d = new Date(p.data);
+  const tel = String(p.telefone || '').replace(/^55/, '').replace(/^(\d{2})(\d+)(\d{4})$/, '($1) $2-$3');
+  const soma = (p.itens || []).reduce((s, i) => s + i.qtd * i.valor, 0);
+  document.getElementById('c').innerHTML = `
+  <div class="c"><div class="loja">JP LANCHES</div><div class="peq">pedido pelo WhatsApp · anotado pela ${esc((p.loja && 'assistente') || '')}</div>
+  <div class="num">#${String(p.numero || '').padStart(3, '0')}</div>
+  <div>${d.toLocaleDateString('pt-BR')} ${d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}</div>
+  <div class="tipo">${p.entrega === 'retirada' ? 'RETIRADA NO BALCÃO' : 'ENTREGA'}</div>${p.alterado ? '<div class="tipo">PEDIDO ALTERADO</div>' : ''}</div>
+  <hr>
+  <div><b>Cliente:</b> ${esc(p.nomeCliente || '-')}</div><div><b>Tel:</b> ${esc(tel)}</div>
+  ${p.endereco ? `<div><b>End.:</b> ${esc(p.endereco)}</div>` : ''}${p.referencia ? `<div><b>Ref.:</b> ${esc(p.referencia)}</div>` : ''}
+  <hr>
+  ${(p.itens || []).map((i) => `<div class="it"><span>${i.qtd}x ${esc(i.nome)}</span><span>${brl(i.qtd * i.valor)}</span></div>${i.detalhes ? `<div class="det">${esc(i.detalhes)}</div>` : ''}`).join('')}
+  <hr>
+  <div class="tot"><span>TOTAL</span><span>${brl(soma)}</span></div>
+  ${p.entrega !== 'retirada' && !(p.loja && p.loja.taxaEntrega) ? '<div class="peq">+ taxa de entrega do bairro</div>' : ''}
+  <div style="margin-top:4px"><b>Pagamento:</b> ${esc(pag[p.pagamento] || p.pagamento || '-')}${p.troco ? ` · troco p/ ${esc(p.troco)}` : ''}</div>
+  ${p.obsEquipe ? `<div class="obs">OBS: ${esc(p.obsEquipe)}</div>` : ''}
+  <hr><div class="c peq">Clube JP: este pedido vale ${p.pontos || 0} pontos</div>
+  <div class="tela">prévia da comanda (80 mm)</div>`;
+  if (q.get('imprimir')) setTimeout(() => window.print(), 300);
+}).catch(() => { document.getElementById('c').textContent = 'pedido não encontrado'; });
+</script>
+</body>
+</html>
