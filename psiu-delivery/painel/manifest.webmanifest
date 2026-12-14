@@ -1,24 +1,59 @@
 {
- "name": "Painel Psiu Delivery",
+ "name": "Painel Psiu Delivery · Atendimento da Bia",
  "short_name": "Painel Psiu",
+ "description": "Painel de atendimento da Psiu Delivery: conversas da Bia, pedidos, clientes, pontos e WhatsApp.",
  "id": "./?app=psiu-delivery-painel",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
+ "orientation": "any",
  "background_color": "#7A1010",
  "theme_color": "#7A1010",
  "lang": "pt-BR",
+ "categories": [
+  "business",
+  "food"
+ ],
  "icons": [
   {
    "src": "../img/icone-192.png",
    "sizes": "192x192",
-   "type": "image/png"
+   "type": "image/png",
+   "purpose": "any"
   },
   {
    "src": "../img/icone-512.png",
    "sizes": "512x512",
    "type": "image/png",
-   "purpose": "any maskable"
+   "purpose": "any"
+  },
+  {
+   "src": "../img/icone-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ],
+ "shortcuts": [
+  {
+   "name": "Conversas",
+   "url": "./#conversas",
+   "icons": [
+    {
+     "src": "../img/icone-192.png",
+     "sizes": "192x192"
+    }
+   ]
+  },
+  {
+   "name": "WhatsApp",
+   "url": "./#whatsapp",
+   "icons": [
+    {
+     "src": "../img/icone-192.png",
+     "sizes": "192x192"
+    }
+   ]
   }
  ]
 }

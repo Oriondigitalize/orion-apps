@@ -1,24 +1,59 @@
 {
- "name": "Painel JP Lanches",
+ "name": "Painel JP Lanches · Atendimento da Ju",
  "short_name": "Painel JP",
+ "description": "Painel de atendimento da JP Lanches: conversas da Ju, pedidos, clientes, pontos e WhatsApp.",
  "id": "./?app=jp-lanches-painel",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
+ "orientation": "any",
  "background_color": "#000000",
  "theme_color": "#000000",
  "lang": "pt-BR",
+ "categories": [
+  "business",
+  "food"
+ ],
  "icons": [
   {
    "src": "../img/icone-192.png",
    "sizes": "192x192",
-   "type": "image/png"
+   "type": "image/png",
+   "purpose": "any"
   },
   {
    "src": "../img/icone-512.png",
    "sizes": "512x512",
    "type": "image/png",
-   "purpose": "any maskable"
+   "purpose": "any"
+  },
+  {
+   "src": "../img/icone-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ],
+ "shortcuts": [
+  {
+   "name": "Conversas",
+   "url": "./#conversas",
+   "icons": [
+    {
+     "src": "../img/icone-192.png",
+     "sizes": "192x192"
+    }
+   ]
+  },
+  {
+   "name": "WhatsApp",
+   "url": "./#whatsapp",
+   "icons": [
+    {
+     "src": "../img/icone-192.png",
+     "sizes": "192x192"
+    }
+   ]
   }
  ]
 }

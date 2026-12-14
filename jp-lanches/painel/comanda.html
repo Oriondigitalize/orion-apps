@@ -3,8 +3,8 @@
 <head>
 <meta name="orion-cliente" content="jp-lanches"><meta name="orion-servidor" content="../servidor.json"><script src="../../_comum/orion-api.js"></script>
 <meta charset="utf-8">
-<title>Comanda · JP Lanches</title>
-<!-- Comanda para impressora térmica de 80 mm. No computador da cozinha, o Chrome aberto com
+<title>Comanda</title>
+<!-- Painel padrão Orion (14/12/2026, vinda da JP Lanches). Comanda para impressora térmica de 80 mm. No computador da cozinha, o Chrome aberto com
      --kiosk-printing imprime sem abrir a janela de impressão (impressora térmica como padrão do Windows). -->
 <style>
 @page { size: 80mm auto; margin: 0; }
@@ -39,7 +39,7 @@ fetch('/api/pedidos/' + encodeURIComponent(q.get('id'))).then((r) => r.json()).t
   const tel = String(p.telefone || '').replace(/^55/, '').replace(/^(\d{2})(\d+)(\d{4})$/, '($1) $2-$3');
   const soma = (p.itens || []).reduce((s, i) => s + i.qtd * i.valor, 0);
   document.getElementById('c').innerHTML = `
-  <div class="c"><div class="loja">JP LANCHES</div><div class="peq">pedido pelo WhatsApp · anotado pela ${esc((p.loja && 'assistente') || '')}</div>
+  <div class="c"><div class="loja">${esc(String((p.loja && p.loja.nome) || '').toUpperCase())}</div><div class="peq">pedido pelo WhatsApp · anotado pela ${esc(p.anotadoPor || 'assistente')}</div>
   <div class="num">#${String(p.numero || '').padStart(3, '0')}</div>
   <div>${d.toLocaleDateString('pt-BR')} ${d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}</div>
   <div class="tipo">${p.entrega === 'retirada' ? 'RETIRADA NO BALCÃO' : 'ENTREGA'}</div>${p.alterado ? '<div class="tipo">PEDIDO ALTERADO</div>' : ''}</div>
@@ -53,7 +53,7 @@ fetch('/api/pedidos/' + encodeURIComponent(q.get('id'))).then((r) => r.json()).t
   ${p.entrega !== 'retirada' && !(p.loja && p.loja.taxaEntrega) ? '<div class="peq">+ taxa de entrega do bairro</div>' : ''}
   <div style="margin-top:4px"><b>Pagamento:</b> ${esc(pag[p.pagamento] || p.pagamento || '-')}${p.troco ? ` · troco p/ ${esc(p.troco)}` : ''}</div>
   ${p.obsEquipe ? `<div class="obs">OBS: ${esc(p.obsEquipe)}</div>` : ''}
-  <hr><div class="c peq">Clube JP: este pedido vale ${p.pontos || 0} pontos</div>
+  <hr><div class="c peq">${esc(p.clube || 'Clube')}: este pedido vale ${p.pontos || 0} pontos</div>
   <div class="tela">prévia da comanda (80 mm)</div>`;
   if (q.get('imprimir')) setTimeout(() => window.print(), 300);
 }).catch(() => { document.getElementById('c').textContent = 'pedido não encontrado'; });
