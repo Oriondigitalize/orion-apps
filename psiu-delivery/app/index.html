@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta name="orion-cliente" content="psiu-delivery"><meta name="orion-servidor" content="../servidor.json"><script src="../../_comum/orion-api.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Clube Psiu · Psiu Delivery</title>
+<meta name="theme-color" content="#000000">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="../img/icone-192.png">
+<link rel="icon" href="../img/icone-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--preto:#000;--tela:#111;--card:#1d1d1d;--card2:#262626;--branco:#fff;--laranja:#FFB703;--verde:#22B04B;--roxo:#D62828;--cinza:#9a9a9a;--borda:#2e2e2e}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--preto);color:var(--branco);font-family:Nunito,system-ui,sans-serif;min-height:100vh;-webkit-font-smoothing:antialiased}
+.wrap{max-width:480px;margin:0 auto;padding:16px 16px 96px}
+h1,h2,h3,.num{font-family:Fredoka,system-ui,sans-serif}
+.topo{display:flex;align-items:center;justify-content:space-between;padding:6px 0 14px}
+.topo img{height:46px}
+.topo button{background:none;border:1px solid var(--borda);color:var(--cinza);border-radius:999px;padding:6px 12px;font:inherit;font-size:13px}
+.entrar{padding-top:8vh;text-align:center}
+.entrar img{width:220px;max-width:70%}
+.entrar h1{font-size:28px;margin:22px 0 6px}
+.entrar p{color:var(--cinza);margin-bottom:22px}
+input,select{width:100%;background:var(--card);border:1px solid var(--borda);color:#fff;border-radius:14px;padding:15px 16px;font:inherit;font-size:18px;outline:none}
+input:focus{border-color:var(--roxo)}
+.btn{display:block;width:100%;border:0;border-radius:14px;padding:15px;font:700 17px Nunito,sans-serif;cursor:pointer;margin-top:12px;text-align:center;text-decoration:none}
+.btn.verde{background:var(--verde);color:#000}
+.btn.laranja{background:var(--laranja);color:#000}
+.btn.contorno{background:transparent;border:1px solid var(--borda);color:#fff}
+.btn:disabled{opacity:.35}
+.cartao{border-radius:24px;padding:22px;background:radial-gradient(120% 140% at 100% 0%,#D62828 0%,#7A1010 48%,#1a0405 100%);border:1px solid #7A1010;position:relative;overflow:hidden}
+.cartao:after{content:"";position:absolute;right:-40px;bottom:-60px;width:200px;height:200px;border-radius:50%;background:rgba(253,241,5,.16);filter:blur(10px)}
+.ola{font-size:15px;color:#e9d6f5}
+.nome{font-size:24px;font-weight:700;margin:2px 0 12px}
+.nivel{display:inline-block;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:800;color:#000}
+.saldo{display:flex;align-items:baseline;gap:8px;margin-top:16px}
+.saldo .num{font-size:56px;font-weight:700;line-height:1}
+.saldo span{color:#e9d6f5;font-weight:700}
+.barra{height:12px;background:rgba(255,255,255,.12);border-radius:99px;margin:16px 0 8px;overflow:hidden}
+.barra i{display:block;height:100%;background:linear-gradient(90deg,var(--verde),var(--laranja));border-radius:99px;transition:width 1s}
+.falta{font-size:14px;color:#f1e6f8;position:relative;z-index:1}
+.falta b{color:var(--laranja)}
+.sec{margin-top:26px}
+.sec h2{font-size:19px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center}
+.sec h2 small{font:400 13px Nunito;color:var(--cinza)}
+.premios{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.premio{background:var(--card);border:1px solid var(--borda);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:6px}
+.premio .pts{font:700 20px Fredoka;color:var(--laranja)}
+.premio .n{font-weight:700;font-size:14px;line-height:1.25;flex:1}
+.premio button{border:0;border-radius:10px;padding:9px;font:800 13px Nunito;background:var(--verde);color:#000;cursor:pointer}
+.premio button:disabled{background:var(--card2);color:var(--cinza)}
+.premio.ok{border-color:var(--verde)}
+.lista{background:var(--card);border:1px solid var(--borda);border-radius:16px;overflow:hidden}
+.item{display:flex;justify-content:space-between;gap:10px;padding:13px 14px;border-bottom:1px solid var(--borda)}
+.item:last-child{border:0}
+.item .d{font-size:12px;color:var(--cinza)}
+.item .t{font-size:14px;font-weight:700}
+.item .m{font-size:12px;color:var(--roxo);margin-top:2px}
+.item .p{font:700 16px Fredoka;color:var(--verde);white-space:nowrap;text-align:right}
+.item .p small{display:block;font:400 12px Nunito;color:var(--cinza)}
+.regras{display:grid;gap:8px}
+.regra{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--borda);border-radius:14px;padding:12px 14px;font-size:14px}
+.regra .ic{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-size:20px;flex:none;background:var(--card2)}
+.aniv{background:linear-gradient(135deg,#3a2a00,#1d1d1d);border:1px solid #6b4c00;border-radius:18px;padding:16px}
+.aniv h3{font-size:17px;margin-bottom:4px}
+.aniv p{font-size:14px;color:#e8d9b5;margin-bottom:10px}
+.aniv .linha{display:flex;gap:8px}
+.aniv .linha select{font-size:16px;padding:12px}
+.fixo{position:fixed;left:0;right:0;bottom:0;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(transparent,#000 30%);display:flex;gap:10px;max-width:480px;margin:0 auto}
+.fixo .btn{margin:0}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.8);display:none;align-items:center;justify-content:center;padding:20px;z-index:9}
+.modal.on{display:flex}
+.modal .box{background:var(--card);border:1px solid var(--borda);border-radius:22px;padding:24px;text-align:center;max-width:360px;width:100%}
+.modal .cod{font:700 34px Fredoka;letter-spacing:3px;color:var(--laranja);margin:12px 0;background:#000;border-radius:14px;padding:12px}
+.vazio{color:var(--cinza);text-align:center;padding:18px;font-size:14px}
+.erro{color:#ff8a8a;margin-top:10px;font-size:14px}
+</style>
+</head>
+<body>
+<div class="wrap" id="raiz"></div>
+<div class="modal" id="modal"><div class="box" id="modalBox"></div></div>
+<script>
+const $ = (s) => document.querySelector(s);
+const brl = (v) => 'R$ ' + Number(v || 0).toFixed(2).replace('.', ',');
+const dt = (s) => new Date(s).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' });
+let TEL = null, D = null;
+try { TEL = localStorage.getItem('psiu_tel'); } catch {}
+const params = new URLSearchParams(location.search);
+if (params.get('tel')) TEL = params.get('tel');
+
+function telaEntrar(msg) {
+  $('#raiz').innerHTML = `<div class="entrar">
+    <img src="../img/logo.png" alt="Psiu Delivery">
+    <h1>Clube Psiu</h1>
+    <p>Cada lanche vira ponto. Ponto vira lanche.</p>
+    <input id="tel" type="tel" inputmode="numeric" placeholder="Seu WhatsApp com DDD" autocomplete="tel">
+    <button class="btn verde" id="ir">Ver meu cartão</button>
+    ${msg ? `<div class="erro">${msg}</div>` : ''}
+  </div>`;
+  const ir = () => { const t = $('#tel').value.replace(/\D/g, ''); if (t.length < 10) return telaEntrar('Digite o número com DDD.'); TEL = t; try { localStorage.setItem('psiu_tel', t); } catch {} carregar(); };
+  $('#ir').onclick = ir; $('#tel').onkeydown = (e) => e.key === 'Enter' && ir();
+}
+
+async function carregar() {
+  const r = await fetch('/api/cartao/' + TEL);
+  D = await r.json();
+  if (D.novo) return telaNovo();
+  telaCartao();
+}
+
+function telaNovo() {
+  $('#raiz').innerHTML = `<div class="topo"><img src="../img/logo.png"><button onclick="sair()">Trocar número</button></div>
+  <div class="cartao"><div class="ola">Que bom te ver por aqui!</div><div class="nome">Entre pro Clube Psiu</div>
+  <div class="falta">Você ainda não tem pedidos com esse número. Cadastre e já ganhe <b>${D.regras.bonusCadastroAniversario} pontos</b> informando seu aniversário.</div></div>
+  <div class="sec"><input id="nome" placeholder="Seu nome"><div class="linha" style="display:flex;gap:8px;margin-top:10px">${selDia()}${selMes()}</div>
+  <button class="btn verde" onclick="cadastrar()">Quero participar</button></div>
+  ${regrasHTML()}`;
+}
+
+function selDia(){return `<select id="dia"><option value="">Dia</option>${Array.from({length:31},(_,i)=>`<option>${String(i+1).padStart(2,'0')}</option>`).join('')}</select>`}
+function selMes(){const m=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];return `<select id="mes"><option value="">Mês</option>${m.map((x,i)=>`<option value="${String(i+1).padStart(2,'0')}">${x}</option>`).join('')}</select>`}
+
+async function cadastrar() {
+  const nome = $('#nome') ? $('#nome').value.trim() : undefined;
+  const dia = $('#dia').value, mes = $('#mes').value;
+  await fetch('/api/cartao/' + TEL + '/cadastro', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ nome, aniversario: dia && mes ? `${mes}-${dia}` : null }) });
+  carregar();
+}
+
+function regrasHTML() {
+  const r = D.regras;
+  return `<div class="sec"><h2>Como ganhar pontos</h2><div class="regras">
+    <div class="regra"><div class="ic">🍔</div><div><b>${r.pontosPorReal} ponto a cada R$ 1</b> em todo pedido pelo WhatsApp ou no balcão</div></div>
+    <div class="regra"><div class="ic">🍧</div><div><b>Combo vale ${r.multiplicadorCombo}x</b> os pontos</div></div>
+    ${r.faixas.map((f) => `<div class="regra"><div class="ic">🚀</div><div>Pedido a partir de <b>${brl(f.acima)}</b> ganha <b>+${f.bonusPct}%</b></div></div>`).join('')}
+    <div class="regra"><div class="ic">🎂</div><div>Semana do seu aniversário: <b>pontos em dobro</b> e ${D.programa.mimoAniversario}</div></div>
+  </div></div>`;
+}
+
+function telaCartao() {
+  const k = D, c = k.cliente;
+  const primeiro = (c.nome || '').split(' ')[0] || 'cliente';
+  const alvo = k.proxima ? k.proxima.pontos : k.saldo || 1;
+  const pct = Math.min(100, Math.round((k.saldo / alvo) * 100));
+  $('#raiz').innerHTML = `<div class="topo"><img src="../img/logo.png"><button onclick="sair()">Sair</button></div>
+  <div class="cartao">
+    <div class="ola">Oi, ${primeiro}!</div>
+    <div class="nome">Seu cartão Clube Psiu</div>
+    <span class="nivel" style="background:${k.nivel.cor}">${k.nivel.nome}</span>
+    <div class="saldo"><div class="num" id="saldoNum">0</div><span>pontos</span></div>
+    <div class="barra"><i id="barra" style="width:0"></i></div>
+    <div class="falta">${k.proxima ? `Faltam <b>${k.faltam} pontos</b> para ${k.proxima.nome.toLowerCase()}` : '<b>Você já pode trocar qualquer prêmio!</b>'}</div>
+  </div>
+  ${!c.aniversario ? `<div class="sec aniv"><h3>🎂 Quando é seu aniversário?</h3><p>Ganhe <b>${D.regras.bonusCadastroAniversario} pontos agora</b> e um presente na semana do seu dia.</p><div class="linha">${selDia()}${selMes()}</div><button class="btn laranja" onclick="cadastrar()">Salvar e ganhar pontos</button></div>` : ''}
+  <div class="sec"><h2>Troque seus pontos <small>${k.disponiveis.length} disponíveis</small></h2><div class="premios">
+    ${D.recompensas.slice().sort((a, b) => a.pontos - b.pontos).map((x) => `<div class="premio ${k.saldo >= x.pontos ? 'ok' : ''}"><div class="pts">${x.pontos} pts</div><div class="n">${x.nome}</div><button ${k.saldo >= x.pontos ? '' : 'disabled'} onclick="resgatar('${x.id}','${x.nome.replace(/'/g, '')}')">${k.saldo >= x.pontos ? 'Trocar' : 'Faltam ' + (x.pontos - k.saldo)}</button></div>`).join('')}
+  </div></div>
+  <div class="sec"><h2>Seus pedidos <small>${k.pedidos} no total · ${brl(k.gasto)}</small></h2><div class="lista">
+    ${k.historico.length ? k.historico.map((p) => `<div class="item"><div><div class="d">${dt(p.data)} · ${p.canal}</div><div class="t">${(p.itens || []).slice(0, 2).map((i) => (i.qtd > 1 ? i.qtd + 'x ' : '') + i.nome).join(' + ') || 'Pedido'}${(p.itens || []).length > 2 ? ' +' + (p.itens.length - 2) : ''}</div>${p.motivos.length ? `<div class="m">${p.motivos.join(' · ')}</div>` : ''}</div><div class="p">+${p.pontos}<small>${brl(p.total)}</small></div></div>`).join('') : '<div class="vazio">Nenhum pedido ainda.</div>'}
+  </div></div>
+  ${regrasHTML()}
+  <div class="fixo"><a class="btn verde" href="https://wa.me/55${D.loja.whatsapp.replace(/\D/g, '')}?text=${encodeURIComponent('boa noite! quero fazer um pedido')}" target="_blank">Pedir no WhatsApp</a></div>`;
+  let n = 0; const fim = k.saldo, passo = Math.max(1, Math.ceil(fim / 40));
+  const t = setInterval(() => { n = Math.min(fim, n + passo); $('#saldoNum').textContent = n; if (n >= fim) clearInterval(t); }, 25);
+  setTimeout(() => { $('#barra').style.width = pct + '%'; }, 100);
+}
+
+async function resgatar(id, nome) {
+  if (!confirm(`Trocar seus pontos por: ${nome}?`)) return;
+  const r = await (await fetch('/api/cartao/' + TEL + '/resgatar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ recompensa: id }) })).json();
+  if (!r.ok) return alert(r.erro);
+  $('#modalBox').innerHTML = `<h2>Prêmio garantido! 🎉</h2><p style="color:#bbb;margin-top:6px">${nome}</p><div class="cod">${r.codigo}</div><p style="color:#bbb;font-size:14px">Mostre esse código no balcão ou mande no WhatsApp junto com o pedido.</p><button class="btn verde" onclick="$('#modal').classList.remove('on');carregar()">Fechar</button>`;
+  $('#modal').classList.add('on');
+}
+
+function sair() { try { localStorage.removeItem('psiu_tel'); } catch {} TEL = null; telaEntrar(); }
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+TEL ? carregar() : telaEntrar();
+</script>
+</body>
+</html>

@@ -1,0 +1,405 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta name="orion-cliente" content="psiu-delivery"><meta name="orion-servidor" content="../servidor.json"><script src="../../_comum/orion-api.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Psiu Delivery · Painel</title>
+<link rel="icon" href="../img/icone-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Titan+One&family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--preto:#000;--tela:#0d0d0d;--card:#181818;--card2:#222;--borda:#2b2b2b;--branco:#fff;--cinza:#9a9a9a;--laranja:#FFB703;--verde:#22B04B;--roxo:#D62828;--psiuescuro:#7A1010;--verm:#ff6b6b}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--tela);color:#fff;font-family:Nunito,system-ui,sans-serif;font-size:14px;-webkit-font-smoothing:antialiased}
+h1,h2,h3,.num{font-family:Fredoka,system-ui,sans-serif;font-weight:600}
+.app{display:grid;grid-template-columns:220px 1fr;min-height:100vh}
+nav{background:#000;border-right:1px solid var(--borda);padding:18px 12px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:4px}
+nav img{width:150px;margin:0 auto 6px;display:block}
+nav .sub{text-align:center;color:var(--cinza);font-size:12px;margin-bottom:16px}
+nav a{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:12px;color:#cfcfcf;text-decoration:none;font-weight:700;cursor:pointer;position:relative}
+nav a.on{background:var(--card2);color:#fff}
+nav a .bolha{position:absolute;right:10px;background:var(--verm);color:#fff;border-radius:99px;font-size:11px;padding:1px 7px;display:none}
+nav .rod{margin-top:auto;font-size:11px;color:#666;text-align:center;line-height:1.5}
+main{padding:22px 26px;min-width:0}
+.cab{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;gap:12px;flex-wrap:wrap}
+.cab h1{font-size:24px}
+.cab p{color:var(--cinza)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:16px}
+.kpi{background:var(--card);border:1px solid var(--borda);border-radius:16px;padding:16px}
+.kpi .r{color:var(--cinza);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.kpi .num{font-size:30px;margin-top:6px}
+.kpi .s{color:var(--cinza);font-size:12px;margin-top:2px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.grid3{display:grid;grid-template-columns:2fr 1fr;gap:14px}
+.box{background:var(--card);border:1px solid var(--borda);border-radius:16px;padding:16px;min-width:0}
+.box h3{font-size:16px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.box h3 small{font:600 12px Nunito;color:var(--cinza)}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;color:var(--cinza);font-size:11px;text-transform:uppercase;letter-spacing:.04em;padding:8px 6px;border-bottom:1px solid var(--borda)}
+td{padding:9px 6px;border-bottom:1px solid #222;vertical-align:middle}
+tr.cl{cursor:pointer}
+tr.cl:hover td{background:#1f1f1f}
+.tag{display:inline-block;padding:2px 8px;border-radius:99px;font-size:11px;font-weight:800;color:#000}
+.btn{border:0;border-radius:10px;padding:9px 14px;font:800 13px Nunito;cursor:pointer;background:var(--card2);color:#fff;border:1px solid var(--borda)}
+.btn.v{background:var(--verde);color:#000;border-color:var(--verde)}
+.btn.l{background:var(--laranja);color:#000;border-color:var(--laranja)}
+.btn.r{background:var(--roxo);color:#fff;border-color:var(--roxo)}
+.btn.p{padding:5px 10px;font-size:12px}
+input,select,textarea{background:#0f0f0f;border:1px solid var(--borda);color:#fff;border-radius:10px;padding:9px 11px;font:inherit;outline:none}
+input:focus,textarea:focus{border-color:var(--roxo)}
+.barras .lin{display:grid;grid-template-columns:90px 1fr 60px;gap:10px;align-items:center;margin:8px 0}
+.barras .tr{height:12px;background:#262626;border-radius:99px;overflow:hidden}
+.barras .tr i{display:block;height:100%;border-radius:99px;background:var(--roxo)}
+.muted{color:var(--cinza)}
+nav img{border-radius:22px}
+.pedgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.ped{background:var(--card);border:1px solid var(--borda);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.ped.novo{border:2px solid var(--laranja);box-shadow:0 0 0 4px rgba(253,241,5,.12)}
+.ped .n{font:400 26px 'Titan One',Fredoka;color:var(--laranja)}
+.ped .it{font-size:15px;font-weight:800}.ped .it small{display:block;font-weight:600;color:#ffb3b3}
+.ped .st{font-size:11px;font-weight:800;padding:3px 9px;border-radius:99px;background:#333}
+.ped .st.prep{background:var(--roxo)}.ped .st.saiu{background:var(--verde);color:#000}
+.imp{font-size:12px;color:#9fdfae;font-weight:800}
+/* conversas */
+.conv{display:grid;grid-template-columns:290px 1fr 300px;gap:0;height:calc(100vh - 110px);background:var(--card);border:1px solid var(--borda);border-radius:16px;overflow:hidden}
+.clista{border-right:1px solid var(--borda);overflow:auto}
+.citem{padding:12px 14px;border-bottom:1px solid #222;cursor:pointer}
+.citem.on{background:#232323}
+.citem .n{font-weight:800;display:flex;justify-content:space-between;gap:6px}
+.citem .u{color:var(--cinza);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:3px}
+.modo{font-size:10px;font-weight:800;padding:2px 7px;border-radius:99px;color:#000;white-space:nowrap}
+.m-bot{background:var(--verde)}.m-humano{background:var(--laranja)}.m-aguardando{background:var(--verm);color:#fff;animation:pisca 1s infinite}
+@keyframes pisca{50%{opacity:.45}}
+.chat{display:flex;flex-direction:column;min-width:0;background:#0b141a url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E%3Ccircle cx='2' cy='2' r='1' fill='%23ffffff08'/%3E%3C/svg%3E")}
+.chat .topo{padding:12px 16px;background:#1f2c33;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.chat .msgs{flex:1;overflow:auto;padding:16px 6%;display:flex;flex-direction:column;gap:4px}
+.b{max-width:72%;padding:7px 10px 6px;border-radius:9px;font-size:14.5px;line-height:1.35;white-space:pre-wrap;word-wrap:break-word;position:relative}
+.b .h{font-size:10.5px;color:#ffffff88;float:right;margin:6px 0 -4px 10px}
+.b.cliente{background:#202c33;align-self:flex-start}
+.b.bot{background:#005c4b;align-self:flex-end}
+.b.atendente{background:#6b3d00;align-self:flex-end}
+.b.atendente:before{content:"Atendente";display:block;font-size:10.5px;font-weight:800;color:var(--laranja)}
+.b.sistema{align-self:center;background:#182229;color:#ffd279;font-size:12px;border-radius:8px;max-width:90%;text-align:center}
+.dig{align-self:flex-end;color:#9fd;font-size:12px;padding:4px 8px;display:none}
+.chat .env{display:flex;gap:8px;padding:10px;background:#1f2c33}
+.chat .env input{flex:1;border-radius:20px;padding:11px 16px;background:#2a3942;border:0}
+.perfil{border-left:1px solid var(--borda);overflow:auto;padding:16px}
+.perfil .pts{font:700 40px Fredoka;color:var(--laranja)}
+.alerta{position:fixed;top:16px;right:16px;background:var(--verm);color:#fff;padding:14px 18px;border-radius:14px;font-weight:800;box-shadow:0 10px 30px #0008;z-index:50;display:none;cursor:pointer;max-width:360px}
+/* simulador */
+.sim{position:fixed;right:24px;bottom:24px;width:360px;height:640px;background:#000;border-radius:38px;border:10px solid #222;box-shadow:0 20px 60px #000c;display:none;flex-direction:column;overflow:hidden;z-index:40}
+.sim.on{display:flex}
+.sim .st{background:#1f2c33;padding:12px 14px;display:flex;align-items:center;gap:10px}
+.sim .st img{width:36px;height:36px;border-radius:50%;background:#000;object-fit:contain}
+.sim .msgs{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:4px;background:#0b141a}
+.sim .b{max-width:82%}
+.sim .b.cliente{background:#005c4b;align-self:flex-end}
+.sim .b.bot,.sim .b.atendente{background:#202c33;align-self:flex-start}
+.sim .env{display:flex;gap:6px;padding:8px;background:#1f2c33}
+.sim .env input{flex:1;border-radius:20px;padding:10px 14px;background:#2a3942;border:0}
+.drawer{position:fixed;top:0;right:0;width:440px;max-width:100%;height:100vh;background:var(--card);border-left:1px solid var(--borda);z-index:30;transform:translateX(100%);transition:.25s;overflow:auto;padding:20px}
+.drawer.on{transform:none}
+.hist{border-top:1px solid #262626;padding:8px 0;display:flex;justify-content:space-between;gap:8px;font-size:13px}
+.form{display:grid;gap:10px}
+.form label{display:grid;gap:4px;color:var(--cinza);font-size:12px;font-weight:700}
+.qr{background:#fff;border-radius:16px;padding:12px;width:290px}
+@media(max-width:1100px){.conv{grid-template-columns:240px 1fr}.perfil{display:none}.grid2,.grid3{grid-template-columns:1fr}}
+@media(max-width:760px){.app{grid-template-columns:1fr}nav{position:static;height:auto;flex-direction:row;overflow:auto}nav img,nav .sub,nav .rod{display:none}main{padding:16px}.conv{grid-template-columns:1fr;height:auto}.clista{max-height:200px}.chat{height:70vh}}
+</style>
+<link rel="manifest" href="manifest.webmanifest">
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})</script>
+</head>
+<body>
+<div class="app">
+  <nav>
+    <img src="../img/logo.png" alt="">
+    <div class="sub">Atendimento + Pedidos + Clube Psiu</div>
+    <a data-v="geral" class="on">📊 Visão geral</a>
+    <a data-v="pedidos">🧾 Pedidos <span class="bolha" id="bolhaPed" style="background:var(--laranja);color:#000">0</span></a>
+    <a data-v="conversas">💬 Conversas <span class="bolha" id="bolha">0</span></a>
+    <a data-v="clientes">👥 Clientes</a>
+    <a data-v="fidelidade">🎁 Pontos e prêmios</a>
+    <a data-v="whatsapp">📱 WhatsApp</a>
+    <div class="rod">Sistema Orion Digitalize<br>teste grátis na loja</div>
+  </nav>
+  <main id="main"></main>
+</div>
+<div class="alerta" id="alerta"></div>
+<div class="drawer" id="drawer"></div>
+<div class="sim" id="sim">
+  <div class="st"><img src="../img/icone-192.png"><div style="flex:1"><b>Psiu Delivery</b><div style="font-size:11px;color:#9fb" id="simSt">online</div></div><button class="btn p" onclick="fecharSim()">✕</button></div>
+  <div class="msgs" id="simMsgs"></div>
+  <div class="env"><input id="simIn" placeholder="Mensagem"><button class="btn v" onclick="simEnviar()">➤</button></div>
+</div>
+<script>
+const $ = (s, el = document) => el.querySelector(s);
+const brl = (v) => 'R$ ' + Number(v || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const int = (v) => Number(v || 0).toLocaleString('pt-BR');
+const hora = (s) => new Date(s).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+const data = (s) => s ? new Date(s).toLocaleDateString('pt-BR') : '-';
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const mascara = (t) => { t = String(t || '').replace(/\D/g, ''); if (t.startsWith('55')) t = t.slice(2); return t.length >= 10 ? `(${t.slice(0, 2)}) ${t.slice(2, -4).replace(/\d(?=\d{2})/g, '•')}-${t.slice(-4)}` : t; };
+const aniv = (a) => a ? a.split('-').reverse().join('/') : '';
+const api = async (u, o) => (await fetch(u, o && { method: o.method || 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(o.body || {}) })).json();
+let VIEW = 'geral', CONV = null, CFG = null, SIM = null;
+
+document.querySelectorAll('nav a').forEach((a) => a.onclick = () => ir(a.dataset.v));
+function ir(v) { VIEW = v; document.querySelectorAll('nav a').forEach((a) => a.classList.toggle('on', a.dataset.v === v)); render(); }
+async function render() { CFG = await api('/api/config'); ({ geral, pedidos, conversas, clientes, fidelidade, whatsapp })[VIEW](); }
+
+// ---------- visão geral ----------
+async function geral() {
+  const m = await api('/api/metricas');
+  const maxF = Math.max(1, ...Object.values(m.porFreq));
+  const canais = Object.entries(m.canais).sort((a, b) => b[1].total - a[1].total);
+  const maxC = Math.max(1, ...canais.map((c) => c[1].total));
+  $('#main').innerHTML = `<div class="cab"><div><h1>Visão geral</h1><p>${m.periodo.de ? `Pedidos de ${data(m.periodo.de)} a ${data(m.periodo.ate)} · dados de demonstração (WhatsApp, balcão e iFood)` : 'Sem pedidos importados ainda'}</p></div>
+  <button class="btn r" onclick="abrirSim()">💬 Testar o atendimento</button></div>
+  <div class="kpis">
+    <div class="kpi"><div class="r">Clientes identificados</div><div class="num">${int(m.clientes)}</div><div class="s">${int(m.cadastrados)} no cadastro</div></div>
+    <div class="kpi"><div class="r">Pedidos</div><div class="num">${int(m.pedidos)}</div><div class="s">${int(m.pedidosComCliente)} com cliente identificado</div></div>
+    <div class="kpi"><div class="r">Faturamento</div><div class="num">${brl(m.faturamento)}</div><div class="s">ticket médio ${brl(m.ticket)}</div></div>
+    <div class="kpi"><div class="r">Voltaram a pedir</div><div class="num">${m.pctRecorrentes}%</div><div class="s">${int(m.recorrentes)} clientes com 2+ pedidos</div></div>
+    <div class="kpi"><div class="r">Sumidos</div><div class="num" style="color:var(--laranja)">${int(m.qtdSumidos)}</div><div class="s">3+ pedidos e 21+ dias sem pedir</div></div>
+  </div>
+  <div class="grid2">
+    <div class="box"><h3>Quantas vezes cada cliente pediu</h3><div class="barras">${Object.entries(m.porFreq).map(([k, v]) => `<div class="lin"><span>${k} pedido${k === '1' ? '' : 's'}</span><div class="tr"><i style="width:${(v / maxF) * 100}%"></i></div><b>${int(v)}</b></div>`).join('')}</div>
+    <p class="muted" style="margin-top:10px">Quem pediu 1 vez é o alvo do Clube: o 2º pedido é o mais difícil.</p></div>
+    <div class="box"><h3>Faturamento por canal</h3><div class="barras">${canais.map(([k, v]) => `<div class="lin"><span>${esc(k)}</span><div class="tr"><i style="width:${(v.total / maxC) * 100}%;background:var(--verde)"></i></div><b style="white-space:nowrap;min-width:90px;text-align:right" title="${int(v.pedidos)} pedidos">${brl(v.total).split(',')[0]}</b></div>`).join('')}</div></div>
+  </div>
+  <div class="grid2" style="margin-top:14px">
+    <div class="box"><h3>Melhores clientes <small>quem mais pede</small></h3><table><tr><th>Cliente</th><th>Pedidos</th><th>Gasto</th><th>Último</th></tr>
+      ${m.top.map((c) => `<tr class="cl" onclick="abrirCliente('${c.id}')"><td><b>${esc(c.nome || mascara(c.telefone))}</b></td><td>${c.pedidos}</td><td>${brl(c.gasto)}</td><td class="muted">há ${c.dias} d</td></tr>`).join('')}</table></div>
+    <div class="box"><h3>Sumidos para reconquistar <small>a assistente pode chamar</small></h3><table><tr><th>Cliente</th><th>Pedidos</th><th>Sem pedir</th><th></th></tr>
+      ${m.sumidos.map((c) => `<tr class="cl" onclick="abrirCliente('${c.id}')"><td><b>${esc(c.nome || mascara(c.telefone))}</b></td><td>${c.pedidos}</td><td style="color:var(--laranja)">${c.dias} dias</td><td><span class="muted">›</span></td></tr>`).join('') || '<tr><td colspan=4 class="muted">Ninguém sumido.</td></tr>'}</table></div>
+  </div>
+  <div class="box" style="margin-top:14px"><h3>🎂 Aniversariantes do mês <small>${m.comAniversario} clientes com data cadastrada</small></h3>
+    ${m.aniversariantes.length ? `<table>${m.aniversariantes.map((c) => `<tr><td><b>${esc(c.nome)}</b></td><td>${aniv(c.aniversario)}</td><td style="text-align:right"><button class="btn p l" onclick="parabens('${c.id}')">Mandar parabéns + presente</button></td></tr>`).join('')}</table>` : '<p class="muted">A assistente pergunta o aniversário na conversa e o app pede no cadastro (ganha pontos por isso).</p>'}</div>`;
+}
+async function parabens(id) { await api('/api/aniversario/' + id, {}); toast('Parabéns enviado 🎉'); }
+
+// ---------- pedidos (cozinha) ----------
+const IMPRESSOS = new Set(JSON.parse(localStorage.getItem('psiuImpressos') || '[]'));
+async function pedidos() {
+  const lista = await api('/api/pedidos?horas=24');
+  $('#main').innerHTML = `<div class="cab"><div><h1>Pedidos de hoje</h1><p>Tudo que a ${esc(CFG.bot.nome)} fecha no WhatsApp cai aqui e sai impresso na cozinha.</p></div>
+   <div style="display:flex;gap:8px;align-items:center"><label style="display:flex;gap:6px;align-items:center;font-weight:800"><input type="checkbox" id="autoImp" ${CFG.bot.imprimirAuto ? 'checked' : ''}> imprimir sozinho</label><button class="btn r" onclick="abrirSim()">💬 Fazer pedido de teste</button></div></div>
+  <div class="pedgrid">${lista.map(cartaoPed).join('') || '<div class="box muted">Nenhum pedido pelo WhatsApp hoje ainda. Clique em "Fazer pedido de teste" e peça como cliente.</div>'}</div>`;
+  $('#autoImp').onchange = async (e) => { CFG.bot.imprimirAuto = e.target.checked; await api('/api/config', { method: 'PUT', body: CFG }); toast(e.target.checked ? 'Impressão automática ligada' : 'Impressão automática desligada'); };
+}
+function cartaoPed(p) {
+  const st = p.status === 'em preparo' ? 'prep' : 'saiu';
+  return `<div class="ped ${p.status === 'em preparo' && !IMPRESSOS.has(p.id) ? 'novo' : ''}">
+   <div style="display:flex;justify-content:space-between;align-items:center"><span class="n">#${String(p.numero || '').padStart(3, '0')}</span><span class="st ${st}">${esc(p.status)}</span></div>
+   <div><b style="font-size:16px">${esc(p.nomeCliente || mascara(p.telefone))}</b> <span class="muted">· ${hora(p.data)} · ${p.entrega === 'retirada' ? '🏪 retirada' : '🛵 entrega'}</span>${p.alterado ? ' <span class="tag" style="background:var(--laranja)">alterado</span>' : ''}</div>
+   <div>${(p.itens || []).map((i) => `<div class="it">${i.qtd}x ${esc(i.nome)}${i.detalhes ? `<small>${esc(i.detalhes)}</small>` : ''}</div>`).join('')}</div>
+   ${p.endereco ? `<div>📍 ${esc(p.endereco)}${p.referencia ? ' · ' + esc(p.referencia) : ''}</div>` : ''}
+   <div>💳 ${esc(p.pagamento)}${p.troco ? ' · troco p/ ' + esc(p.troco) : ''} · <b>${brl(p.total)}</b></div>
+   ${p.obsEquipe ? `<div style="color:var(--laranja)">⚠️ ${esc(p.obsEquipe)}</div>` : ''}
+   <div class="imp">${IMPRESSOS.has(p.id) ? '🖨️ comanda impressa' : ''}</div>
+   <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:auto"><button class="btn p" onclick="imprimir('${p.id}')">🖨️ Imprimir</button>
+   ${p.status === 'em preparo' ? (p.entrega === 'retirada' ? `<button class="btn p v" onclick="statusPed2('${p.id}','pronto para retirada')">Pronto pra retirar</button>` : `<button class="btn p v" onclick="statusPed2('${p.id}','saiu para entrega')">Saiu pra entrega 🛵</button>`) : ''}</div></div>`;
+}
+async function statusPed2(id, st) { await api(`/api/pedidos/${id}/status`, { body: { status: st } }); toast('Cliente avisado no WhatsApp ✓'); pedidos(); }
+function imprimir(id) {
+  IMPRESSOS.add(id); localStorage.setItem('psiuImpressos', JSON.stringify([...IMPRESSOS]));
+  let f = $('#frameImp'); if (f) f.remove();
+  f = document.createElement('iframe'); f.id = 'frameImp'; f.style.cssText = 'position:fixed;width:0;height:0;border:0;right:0;bottom:0';
+  f.src = 'comanda.html?id=' + encodeURIComponent(id) + '&imprimir=1'; document.body.appendChild(f);
+  if (VIEW === 'pedidos') setTimeout(pedidos, 400);
+}
+async function contarPedidos() { const l = await api('/api/pedidos?horas=24'); const n = l.filter((p) => p.status === 'em preparo').length; $('#bolhaPed').textContent = n; $('#bolhaPed').style.display = n ? 'inline' : 'none'; }
+
+// ---------- conversas ----------
+async function conversas() {
+  const lista = await api('/api/conversas');
+  $('#main').innerHTML = `<div class="cab"><div><h1>Conversas</h1><p>A assistente responde; quando precisa de gente, ela chama e para.</p></div><button class="btn r" onclick="abrirSim()">💬 Testar como cliente</button></div>
+  <div class="conv"><div class="clista" id="clista"></div><div class="chat" id="chat"><div class="msgs"><div class="b sistema">Escolha uma conversa</div></div></div><div class="perfil" id="perfil"></div></div>`;
+  desenharLista(lista);
+  if (CONV) abrirConversa(CONV); else if (lista[0]) abrirConversa(lista[0].id);
+}
+function desenharLista(lista) {
+  const el = $('#clista'); if (!el) return;
+  const rot = { bot: 'Assistente', humano: 'Atendente', aguardando: 'Chamou atendente' };
+  el.innerHTML = lista.map((c) => `<div class="citem ${c.id === CONV ? 'on' : ''}" onclick="abrirConversa('${c.id}')"><div class="n"><span>${esc(c.nome || mascara(c.telefone))}</span><span class="modo m-${c.modo}">${rot[c.modo]}</span></div><div class="u">${c.canal === 'whatsapp' ? '📱 ' : '🧪 '}${esc(c.ultima)}</div></div>`).join('') || '<div class="citem muted">Nenhuma conversa ainda. Mande uma mensagem no WhatsApp ou use o simulador.</div>';
+  const n = lista.filter((c) => c.modo === 'aguardando').length;
+  $('#bolha').textContent = n; $('#bolha').style.display = n ? 'inline' : 'none';
+}
+async function abrirConversa(id) {
+  CONV = id;
+  const c = await api('/api/conversas/' + id);
+  document.querySelectorAll('.citem').forEach((e) => e.classList.toggle('on', e.getAttribute('onclick').includes(id)));
+  const k = c.cartao;
+  const nome = (k && k.cliente.nome) || c.nomePush || mascara(c.telefone);
+  $('#chat').innerHTML = `<div class="topo"><div><b>${esc(nome)}</b><div class="muted" style="font-size:12px">${mascara(c.telefone)} · ${c.canal === 'whatsapp' ? 'WhatsApp' : 'simulador'}</div></div>
+    <div style="display:flex;gap:6px">${c.modo === 'bot' ? `<button class="btn p l" onclick="modo('humano')">Assumir conversa</button>` : `<button class="btn p v" onclick="modo('bot')">Devolver para a ${CFG.bot.nome}</button>`}</div></div>
+    ${c.modo === 'aguardando' ? `<div style="background:#5a1d1d;padding:10px 16px;font-weight:800">🔔 ${esc(c.alerta && c.alerta.motivo)} · a assistente parou e está esperando você. É só responder aqui.</div>` : ''}
+    <div class="msgs" id="msgs">${c.mensagens.map(bolha).join('')}<div class="dig" id="dig">digitando…</div></div>
+    <div class="env"><input id="resp" placeholder="${c.modo === 'bot' ? 'Escreva para assumir a conversa…' : 'Responder como atendente…'}"><button class="btn v" onclick="responder()">Enviar</button></div>`;
+  $('#resp').onkeydown = (e) => e.key === 'Enter' && responder();
+  rolar();
+  $('#perfil').innerHTML = k ? perfilHTML(k) : `<h3>Cliente novo</h3><p class="muted" style="margin-top:6px">Esse número ainda não pediu. A assistente pergunta nome e aniversário e o cartão nasce sozinho.</p>`;
+}
+function bolha(m) { if (m.de === 'sistema') return `<div class="b sistema">${esc(m.texto)}</div>`; return `<div class="b ${m.de}">${esc(m.texto)}<span class="h">${hora(m.em)}${m.automatico ? ' · auto' : ''}</span></div>`; }
+function rolar() { const el = $('#msgs'); if (el) el.scrollTop = el.scrollHeight; }
+function perfilHTML(k) {
+  return `<div class="muted" style="font-size:12px;font-weight:800">CARTÃO CLUBE PSIU</div><h3 style="margin:4px 0">${esc(k.cliente.nome || '')}</h3>
+  <span class="tag" style="background:${k.nivel.cor}">${k.nivel.nome}</span>
+  <div class="pts">${int(k.saldo)} <span style="font-size:14px;color:#bbb">pontos</span></div>
+  <p class="muted">${k.proxima ? `faltam ${k.faltam} para ${k.proxima.nome.toLowerCase()}` : 'pode trocar qualquer prêmio'}</p>
+  <div style="margin:12px 0;display:grid;grid-template-columns:1fr 1fr;gap:8px">
+   <div class="kpi" style="padding:10px"><div class="r">Pedidos</div><b style="font-size:18px">${k.pedidos}</b></div>
+   <div class="kpi" style="padding:10px"><div class="r">Ticket</div><b style="font-size:18px">${brl(k.ticket)}</b></div>
+   <div class="kpi" style="padding:10px"><div class="r">Último</div><b>${k.diasSemPedir ?? '-'} dias</b></div>
+   <div class="kpi" style="padding:10px"><div class="r">Aniversário</div><b>${aniv(k.cliente.aniversario) || '—'}</b></div></div>
+  <p><span class="muted">Mais pede:</span> <b>${esc(k.favorito || '-')}</b></p>
+  ${(() => { const p = k.historico[0]; if (!p || !/^wa|^demo/.test(p.id) || !['em preparo'].includes(p.status)) return ''; return `<div class="kpi" style="padding:10px;margin:10px 0;border:1px solid var(--laranja)"><div class="r">Pedido de agora · ${brl(p.total)} · ${esc(p.entrega || '')}</div>
+     <div style="font-size:12px;margin:4px 0 8px">${esc((p.itens || []).map((i) => (i.qtd > 1 ? i.qtd + 'x ' : '') + i.nome + (i.detalhes ? ' (' + i.detalhes + ')' : '')).join(' · '))}${p.endereco ? '<br>📍 ' + esc(p.endereco) : ''}${p.pagamento ? '<br>💳 ' + esc(p.pagamento) + (p.troco ? ' · troco ' + esc(p.troco) : '') : ''}</div>
+     <div style="display:flex;gap:6px;flex-wrap:wrap">${p.entrega === 'retirada' ? `<button class="btn v" onclick="statusPed('${p.id}','pronto para retirada')">Pronto pra retirar</button>` : `<button class="btn v" onclick="statusPed('${p.id}','saiu para entrega')">Saiu pra entrega 🛵</button>`}</div></div>`; })()}
+  <div style="margin-top:10px">${k.historico.slice(0, 6).map((p) => `<div class="hist"><span>${data(p.data)} · ${esc(p.canal)}</span><b>${brl(p.total)}</b></div>`).join('')}</div>`;
+}
+async function statusPed(id, st) { await api(`/api/pedidos/${id}/status`, { body: { status: st } }); toast(st === 'saiu para entrega' ? 'Cliente avisado: saiu pra entrega 🛵' : 'Cliente avisado: pronto pra retirar'); if (CONV) abrirConversa(CONV); }
+async function modo(m) { await api(`/api/conversas/${CONV}/modo`, { body: { modo: m } }); abrirConversa(CONV); atualizarLista(); }
+async function responder() { const t = $('#resp').value.trim(); if (!t) return; $('#resp').value = ''; await api(`/api/conversas/${CONV}/enviar`, { body: { texto: t } }); abrirConversa(CONV); }
+async function atualizarLista() { desenharLista(await api('/api/conversas')); }
+
+// ---------- simulador ----------
+async function abrirSim() {
+  const tel = prompt('Testar com qual número? (deixe em branco para um cliente novo; ou cole o WhatsApp de um cliente real da lista)', '') ;
+  if (tel === null) return;
+  SIM = (tel.replace(/\D/g, '') || '5537900000' + String(Math.floor(Math.random() * 900) + 100));
+  $('#simMsgs').innerHTML = ''; $('#sim').classList.add('on'); $('#simIn').focus();
+}
+function fecharSim() { $('#sim').classList.remove('on'); SIM = null; }
+async function simEnviar() {
+  const t = $('#simIn').value.trim(); if (!t || !SIM) return; $('#simIn').value = '';
+  const r = await api('/api/simulador', { body: { telefone: SIM, texto: t } });
+  SIM_ID = r.conversa;
+}
+let SIM_ID = null;
+$('#simIn').onkeydown = (e) => e.key === 'Enter' && simEnviar();
+
+// ---------- clientes ----------
+async function clientes(q = '') {
+  const l = await api('/api/clientes?q=' + encodeURIComponent(q));
+  $('#main').innerHTML = `<div class="cab"><div><h1>Clientes</h1><p>Cartão de cada cliente com o histórico real de pedidos.</p></div><input id="busca" placeholder="Buscar nome ou telefone" value="${esc(q)}" style="width:280px"></div>
+  <div class="box"><table><tr><th>Cliente</th><th>Telefone</th><th>Nível</th><th>Pedidos</th><th>Gasto</th><th>Pontos</th><th>Último</th><th>Aniversário</th></tr>
+  ${l.map((c) => `<tr class="cl" onclick="abrirCliente('${c.id}')"><td><b>${esc(c.nome || '—')}</b><div class="muted" style="font-size:12px">${esc(c.favorito || '')}</div></td><td class="muted">${mascara(c.telefone)}</td><td><span class="tag" style="background:${(CFG.niveis.find((n) => n.nome === c.nivel) || {}).cor}">${c.nivel}</span></td><td>${c.pedidos}</td><td>${brl(c.gasto)}</td><td style="color:var(--laranja);font-weight:800">${int(c.saldo)}</td><td class="muted">${c.diasSemPedir == null ? '-' : 'há ' + c.diasSemPedir + ' d'}</td><td>${aniv(c.aniversario) || '<span class="muted">—</span>'}</td></tr>`).join('')}</table></div>`;
+  let t; $('#busca').oninput = (e) => { clearTimeout(t); t = setTimeout(() => clientes(e.target.value), 300); };
+  if (q) { $('#busca').focus(); $('#busca').setSelectionRange(q.length, q.length); }
+}
+async function abrirCliente(id) {
+  const k = await api('/api/clientes/' + id);
+  const c = k.cliente;
+  $('#drawer').innerHTML = `<div style="display:flex;justify-content:space-between"><div class="muted" style="font-weight:800;font-size:12px">CARTÃO CLUBE PSIU</div><button class="btn p" onclick="$('#drawer').classList.remove('on')">✕</button></div>
+  <h2 style="margin:6px 0">${esc(c.nome || mascara(c.telefone))}</h2><span class="tag" style="background:${k.nivel.cor}">${k.nivel.nome}</span> <span class="muted">${mascara(c.telefone)} · desde ${data(c.criadoEm)}</span>
+  <div class="pts" style="font:700 46px Fredoka;color:var(--laranja);margin-top:10px">${int(k.saldo)} <span style="font-size:15px;color:#bbb">pontos</span></div>
+  <p class="muted">${k.proxima ? `faltam ${k.faltam} para ${k.proxima.nome.toLowerCase()}` : 'pode trocar qualquer prêmio'}</p>
+  <div class="form" style="margin:16px 0;grid-template-columns:1fr auto;align-items:end"><label>Aniversário (DD/MM)<input id="anivIn" value="${aniv(c.aniversario)}" placeholder="ex.: 14/03"></label><button class="btn" onclick="salvarAniv('${c.id}')">Salvar</button></div>
+  <div class="box" style="background:#111"><h3>Simular pedido novo <small>balcão ou iFood</small></h3>
+   <div class="form" style="grid-template-columns:1fr 1fr"><label>Valor (R$)<input id="pv" type="number" value="39"></label><label>Item<select id="pi"><option>Frango frito no balde M + Coca-Cola 2 L</option><option>The King Burguer</option><option>2 X-Salada</option><option>X-Frango + lata</option></select></label></div>
+   <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn v" onclick="simPedido('${c.id}','${c.telefone}')">Lançar pedido</button><span id="pres" class="muted"></span></div></div>
+  <div style="display:flex;gap:8px;margin:12px 0;flex-wrap:wrap"><button class="btn l" onclick="parabens('${c.id}')">🎂 Mandar parabéns</button><a class="btn" href="../app/?tel=${c.telefone}" target="_blank">Ver como o cliente vê</a></div>
+  <h3 style="margin:16px 0 6px">Pedidos (${k.pedidos} · ${brl(k.gasto)})</h3>
+  ${k.historico.map((p) => `<div class="hist"><div><div>${data(p.data)} · ${esc(p.canal)}</div><div class="muted" style="font-size:12px">${esc((p.itens || []).map((i) => (i.qtd > 1 ? i.qtd + 'x ' : '') + i.nome).join(', '))}</div>${p.motivos.length ? `<div style="color:var(--roxo);font-size:12px">${p.motivos.join(' · ')}</div>` : ''}</div><div style="text-align:right"><b>${brl(p.total)}</b><div style="color:var(--verde);font-weight:800">+${p.pontos}</div></div></div>`).join('')}`;
+  $('#drawer').classList.add('on');
+}
+async function salvarAniv(id) { const v = $('#anivIn').value.trim(); const [d, m] = v.split('/'); await api('/api/clientes/' + id, { method: 'PUT', body: { aniversario: d && m ? `${m.padStart(2, '0')}-${d.padStart(2, '0')}` : null } }); toast('Aniversário salvo'); abrirCliente(id); }
+let ULT_PED = null;
+async function simPedido(id, tel) {
+  const nome = $('#pi').value; const total = Number($('#pv').value);
+  const r = await api('/api/pedidos', { body: { telefone: tel, total, itens: [{ nome, qtd: 1 }], canal: 'Site Delivery' } });
+  ULT_PED = r.pedido.id;
+  $('#pres').innerHTML = `+${r.pontos} pontos (${r.motivos.join(', ') || 'regra base'}) · saldo ${r.saldo} · <a href="#" style="color:var(--laranja)" onclick="saiu();return false">marcar "saiu para entrega"</a>`;
+}
+async function saiu() { await api(`/api/pedidos/${ULT_PED}/status`, { body: { status: 'saiu para entrega' } }); toast('Cliente avisado: saiu para entrega 🛵'); }
+
+// ---------- fidelidade ----------
+async function fidelidade() {
+  const r = CFG.regras; const res = await api('/api/resgates');
+  $('#main').innerHTML = `<div class="cab"><div><h1>Pontos e prêmios</h1><p>Mudou aqui, recalcula o saldo de todo mundo na hora.</p></div><button class="btn v" onclick="salvarCfg()">Salvar regras</button></div>
+  <div class="grid2"><div class="box"><h3>Como o cliente ganha</h3><div class="form" style="grid-template-columns:1fr 1fr">
+    <label>Nome do programa<input id="f_nome" value="${esc(CFG.programa.nome)}"></label>
+    <label>Pontos por R$ 1<input id="f_ppr" type="number" step="0.1" value="${r.pontosPorReal}"></label>
+    <label>Combo multiplica por<input id="f_combo" type="number" step="0.1" value="${r.multiplicadorCombo}"></label>
+    <label>Aniversário multiplica por<input id="f_aniv" type="number" step="0.1" value="${r.multiplicadorAniversario}"></label>
+    ${r.faixas.map((f, i) => `<label>Faixa ${i + 1}: pedido a partir de (R$)<input id="f_fa${i}" type="number" value="${f.acima}"></label><label>bônus da faixa ${i + 1} (%)<input id="f_fb${i}" type="number" value="${f.bonusPct}"></label>`).join('')}
+    <label>Pontos valem (dias)<input id="f_val" type="number" value="${r.validadeDias}"></label>
+    <label>Bônus por informar aniversário<input id="f_bc" type="number" value="${r.bonusCadastroAniversario}"></label>
+    <label style="grid-column:1/-1">Presente de aniversário<input id="f_mimo" value="${esc(CFG.programa.mimoAniversario)}"></label></div></div>
+  <div class="box"><h3>Prêmios para trocar <small>valor de balcão</small></h3><table id="tRec"><tr><th>Prêmio</th><th>Pontos</th><th>Vale</th><th>Retorno</th></tr>
+    ${CFG.recompensas.map((x, i) => `<tr><td><input data-i="${i}" data-k="nome" value="${esc(x.nome)}" style="width:100%"></td><td><input data-i="${i}" data-k="pontos" type="number" value="${x.pontos}" style="width:80px"></td><td>${brl(x.valor)}</td><td class="muted">${((x.valor / (x.pontos / r.pontosPorReal)) * 100).toFixed(1)}%</td></tr>`).join('')}</table>
+    <p class="muted" style="margin-top:10px">"Retorno" = quanto do que o cliente gastou volta em produto (no preço do cardápio; o custo real é bem menor).</p>
+    <h3 style="margin-top:18px">Níveis</h3>${CFG.niveis.map((n) => `<p><span class="tag" style="background:${n.cor}">${n.nome}</span> <span class="muted">a partir de ${n.minPedidos90} pedidos em 90 dias</span></p>`).join('')}</div></div>
+  <div class="box" style="margin-top:14px"><h3>Trocas feitas</h3><table><tr><th>Código</th><th>Cliente</th><th>Prêmio</th><th>Pontos</th><th>Quando</th></tr>${res.map((x) => `<tr><td><b style="color:var(--laranja)">${x.id}</b></td><td>${esc(x.cliente)}</td><td>${esc(x.nome)}</td><td>${x.pontos}</td><td class="muted">${data(x.data)} ${hora(x.data)}</td></tr>`).join('') || '<tr><td colspan=5 class="muted">Nenhuma troca ainda.</td></tr>'}</table></div>`;
+}
+async function salvarCfg() {
+  const r = CFG.regras, n = (id) => Number($('#' + id).value);
+  r.pontosPorReal = n('f_ppr'); r.multiplicadorCombo = n('f_combo'); r.multiplicadorAniversario = n('f_aniv'); r.validadeDias = n('f_val'); r.bonusCadastroAniversario = n('f_bc');
+  r.faixas.forEach((f, i) => { f.acima = n('f_fa' + i); f.bonusPct = n('f_fb' + i); });
+  CFG.programa.nome = $('#f_nome').value; CFG.programa.mimoAniversario = $('#f_mimo').value;
+  document.querySelectorAll('#tRec input').forEach((el) => { const x = CFG.recompensas[el.dataset.i]; x[el.dataset.k] = el.type === 'number' ? Number(el.value) : el.value; });
+  await api('/api/config', { method: 'PUT', body: CFG }); toast('Regras salvas'); fidelidade();
+}
+
+// ---------- whatsapp ----------
+async function whatsapp() {
+  const w = await api('/api/whatsapp');
+  const st = { conectado: '🟢 Conectado', aguardando_qr: '🟡 Escaneie o QR code', conectando: '🟡 Conectando…', desconectado: '🔴 Desconectado', desligado: '⚪ Desligado', erro: '🔴 Erro' }[w.status];
+  $('#main').innerHTML = `<div class="cab"><div><h1>WhatsApp</h1><p>Conecta como aparelho extra (igual WhatsApp Web).</p></div></div>
+  <div class="grid2"><div class="box"><h3>${st} ${w.numero ? '<small>' + mascara(w.numero) + '</small>' : ''}</h3>
+    ${w.qr ? `<div class="qr"><img src="${w.qr}" style="width:100%"></div><p class="muted" style="margin-top:8px">No celular: WhatsApp › Aparelhos conectados › Conectar aparelho.</p>` : ''}
+    <div style="display:flex;gap:8px;margin-top:12px">${w.status === 'conectado' ? '<button class="btn" onclick="waSair()">Desconectar</button>' : '<button class="btn v" onclick="waLigar()">Conectar</button>'}</div></div>
+  <div class="box"><h3>Trava da demonstração</h3><p class="muted">A assistente só fala com estes números (ou com quem mandar o código). Qualquer outra conversa do aparelho é ignorada: não lê, não marca como lida, não responde.</p>
+    <div class="form" style="margin-top:12px"><label>Números liberados (um por linha)<textarea id="lib" rows="4">${(w.liberados || []).join('\n')}</textarea></label>
+    <label>Código que libera na hora<input id="cod" value="${esc(w.codigo || '')}"></label>
+    <input id="eq" type="hidden" value=""><p class="muted" style="font-size:13px;margin:6px 0">Quando a cliente pede atendente, o aviso aparece aqui no painel (alerta vermelho e som). Nada da equipe vai para o WhatsApp.</p>
+    <label>Nome da assistente<input id="bn" value="${esc(CFG.bot.nome)}"></label>
+    <button class="btn v" onclick="salvarWa()">Salvar</button></div></div></div>`;
+  if (w.status === 'aguardando_qr' || w.status === 'conectando') setTimeout(() => VIEW === 'whatsapp' && whatsapp(), 3000);
+}
+async function waLigar() { await api('/api/whatsapp/ligar', {}); setTimeout(whatsapp, 2500); }
+async function waSair() { if (confirm('Desconectar o WhatsApp?')) { await api('/api/whatsapp/sair', {}); whatsapp(); } }
+async function salvarWa() {
+  CFG.bot.liberados = $('#lib').value.split(/\n/).map((s) => s.replace(/\D/g, '')).filter(Boolean);
+  CFG.bot.codigoDemo = $('#cod').value.trim(); CFG.bot.nome = $('#bn').value.trim() || 'Bia';
+  CFG.bot.avisarNoWhatsApp = $('#eq').value.split(',').map((s) => s.replace(/\D/g, '')).filter(Boolean);
+  await api('/api/config', { method: 'PUT', body: CFG }); toast('Salvo'); whatsapp();
+}
+
+// ---------- tempo real ----------
+function toast(t) { const a = $('#alerta'); a.style.background = '#2d4a12'; a.textContent = t; a.style.display = 'block'; a.onclick = null; setTimeout(() => (a.style.display = 'none'), 2500); }
+function bip() { try { const c = new AudioContext(), o = c.createOscillator(), g = c.createGain(); o.connect(g); g.connect(c.destination); o.frequency.value = 880; g.gain.value = .15; o.start(); setTimeout(() => { o.frequency.value = 660; }, 160); setTimeout(() => { o.stop(); c.close(); }, 380); } catch {} }
+const es = new EventSource('/api/eventos');
+es.addEventListener('mensagem', (e) => {
+  const d = JSON.parse(e.data);
+  if (VIEW === 'conversas' && d.conversa === CONV && $('#msgs')) { $('#dig').insertAdjacentHTML('beforebegin', bolha(d.m)); rolar(); }
+  if (SIM && d.conversa === SIM_ID && !d.m.interno && d.m.de !== 'sistema') { $('#simMsgs').insertAdjacentHTML('beforeend', `<div class="b ${d.m.de}">${esc(d.m.texto)}<span class="h">${hora(d.m.em)}</span></div>`); $('#simMsgs').scrollTop = 1e9; }
+  if (VIEW === 'conversas') atualizarLista();
+});
+es.addEventListener('digitando', (e) => {
+  const d = JSON.parse(e.data);
+  if (d.conversa === CONV && $('#dig')) { $('#dig').style.display = d.on ? 'block' : 'none'; rolar(); }
+  if (SIM && d.conversa === SIM_ID) $('#simSt').textContent = d.on ? 'digitando…' : 'online';
+});
+es.addEventListener('conversa', () => { if (VIEW === 'conversas') atualizarLista(); else api('/api/conversas').then((l) => { const n = l.filter((c) => c.modo === 'aguardando').length; $('#bolha').textContent = n; $('#bolha').style.display = n ? 'inline' : 'none'; }); });
+es.addEventListener('alerta', (e) => {
+  const d = JSON.parse(e.data); bip();
+  const a = $('#alerta'); a.style.background = 'var(--verm)'; a.innerHTML = `🔔 ${esc(d.nome)} quer falar com alguém<br><span style="font-weight:600">${esc(d.alerta.motivo)} · clique para atender</span>`; a.style.display = 'block';
+  a.onclick = () => { a.style.display = 'none'; CONV = d.conversa; ir('conversas'); };
+  setTimeout(() => (a.style.display = 'none'), 12000);
+});
+es.addEventListener('pedido', (e) => {
+  const d = JSON.parse(e.data); if (d.status) { contarPedidos(); if (VIEW === 'pedidos') pedidos(); return; } bip(); setTimeout(bip, 450);
+  const a = $('#alerta'); a.style.background = '#7a4a00'; a.innerHTML = `🧾 Pedido ${d.alterado ? 'ALTERADO' : 'novo'} pelo WhatsApp: ${esc(d.nome)} · ${brl(d.total)}<br><span style="font-weight:600">a ${esc(CFG.bot.nome)} anotou${CFG.bot.imprimirAuto ? ' · comanda saindo na impressora 🖨️' : ' · clique para ver'}</span>`; a.style.display = 'block';
+  a.onclick = () => { a.style.display = 'none'; ir('pedidos'); };
+  if (CFG.bot.imprimirAuto) imprimir(d.pedido);
+  contarPedidos(); if (VIEW === 'pedidos') pedidos();
+  setTimeout(() => (a.style.display = 'none'), 15000);
+  if (CONV === d.conversa && VIEW === 'conversas') abrirConversa(CONV);
+});
+es.addEventListener('resgate', (e) => { const d = JSON.parse(e.data); toast(`🎁 ${d.nome} trocou pontos: ${d.recompensa} (${d.codigo})`); });
+render(); contarPedidos();
+</script>
+</body>
+</html>
