@@ -54,7 +54,7 @@ fetch('/api/pedidos/' + encodeURIComponent(q.get('id'))).then((r) => r.json()).t
   ${(p.itens || []).map((i) => `<div class="it"><span>${i.qtd}x ${esc(i.nome)}</span><span>${brl(i.qtd * i.valor)}</span></div>${i.detalhes ? `<div class="det">${esc(i.detalhes)}</div>` : ''}`).join('')}
   <hr>
   <div class="tot"><span>TOTAL</span><span>${brl(soma)}</span></div>
-  ${p.entrega !== 'retirada' && !(p.loja && p.loja.taxaEntrega) ? '<div class="peq">+ taxa de entrega do bairro</div>' : ''}
+  ${p.entrega === 'retirada' ? '' : p.loja && p.loja.taxaEntrega === 0 ? '<div class="peq">entrega grátis</div>' : p.loja && p.loja.taxaEntrega ? `<div class="peq">+ taxa de entrega ${brl(p.loja.taxaEntrega)}</div>` : '<div class="peq">+ taxa de entrega do bairro</div>'}
   <div style="margin-top:4px"><b>Pagamento:</b> ${esc(pag[p.pagamento] || p.pagamento || '-')}${p.troco ? ` · troco p/ ${esc(p.troco)}` : ''}</div>
   ${p.obsEquipe ? `<div class="obs">OBS: ${esc(p.obsEquipe)}</div>` : ''}
   <hr><div class="c peq">${esc(p.clube || 'Clube')}: este pedido vale ${p.pontos || 0} pontos</div>

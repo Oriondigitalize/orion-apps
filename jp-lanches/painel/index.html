@@ -1404,6 +1404,11 @@ async function whatsapp() {
   await EU_PRONTO;
   const w = await api('/api/whatsapp');
   $('#main').innerHTML = `<div class="cab"><div><h1>WhatsApp</h1><p>Cada número conecta como aparelho extra (igual WhatsApp Web). A ${esc(CFG.bot.nome)} responde pelo mesmo número em que a pessoa escreveu.</p></div><button class="btn v" data-so-orion onclick="waNovo()">${ic('mais', 'p')}Adicionar número</button></div>
+  <div class="box" style="margin-bottom:16px"><h3><span class="t">Entrega</span></h3><p class="muted">O que a ${esc(CFG.bot.nome)} fala pro cliente. Mudou aqui, ela já fala o novo na próxima resposta.</p>
+    <div class="form" style="display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end;margin-top:10px">
+    <label style="flex:1;min-width:180px">Tempo de entrega (minutos)<input id="tEnt" type="number" min="10" max="240" step="5" inputmode="numeric" value="${Number(CFG.loja.tempoEntrega) || 60}"></label>
+    <label style="flex:1;min-width:180px">Taxa de entrega (R$, 0 = grátis)<input id="txEnt" inputmode="decimal" value="${CFG.loja.taxaEntrega == null ? '' : String(CFG.loja.taxaEntrega).replace('.', ',')}"></label>
+    <div><button class="btn v" onclick="salvarEntrega()">${ic('salvar', 'p')}Salvar entrega</button></div></div></div>
   <div class="box" id="numerosWa" style="margin-bottom:16px"></div>
   <div class="grid2">
   <div class="box"><h3><span class="t">Quem a ${esc(CFG.bot.nome)} atende</span></h3><div class="todos${w.todos ? ' on' : ''}"><div><b>Atender todo mundo que chamar</b><span>${w.todos ? `Ligado: a ${esc(CFG.bot.nome)} responde qualquer pessoa que escrever (grupos continuam de fora). No primeiro contato ela espera ${Math.round((CFG.bot.esperaEquipeMs || 60000) / 1000)} s: se alguém da loja responder pelo celular antes, ela fica de fora daquela conversa.` : `Desligado: a ${esc(CFG.bot.nome)} só responde os números liberados e quem mandar o código.`}</span></div>
@@ -1581,6 +1586,14 @@ async function atenderTodos(ligar) {
   CFG.bot.atenderTodos = !!ligar;
   await api('/api/config', { method: 'PUT', body: CFG });
   toast(ligar ? `Ligado: a ${CFG.bot.nome} atende todo mundo` : 'Desligado: só números liberados e código'); whatsapp();
+}
+async function salvarEntrega() {
+  const t = parseInt($('#tEnt').value, 10), tx = Number(String($('#txEnt').value || '0').replace(',', '.'));
+  if (!(t >= 10 && t <= 240)) return toast('Coloque um tempo entre 10 e 240 minutos');
+  if (!(tx >= 0)) return toast('Taxa inválida');
+  const r = await api('/api/entrega', { method: 'PUT', body: { tempoEntrega: t, taxaEntrega: tx } });
+  if (r && r.ok) { CFG.loja.tempoEntrega = r.tempoEntrega; CFG.loja.taxaEntrega = r.taxaEntrega; toast(`Salvo: entrega em ${r.tempoEntrega} min${r.taxaEntrega ? ', taxa R$ ' + r.taxaEntrega.toFixed(2).replace('.', ',') : ', sem taxa'}`); }
+  else toast((r && r.erro) || 'Não consegui salvar');
 }
 async function salvarWa() {
   CFG.bot.liberados = $('#lib').value.split(/\n/).map((s) => s.replace(/\D/g, '')).filter(Boolean);
