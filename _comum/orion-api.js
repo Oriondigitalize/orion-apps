@@ -14,6 +14,8 @@
   const CHAVE = 'orion_chave_' + CLIENTE;
   const URL_SERVIDOR = new URL(meta('orion-servidor') || '../servidor.json', location.href).href;
   const fetchOriginal = window.fetch.bind(window);
+  // túnel Pinggy (16/12/2026): sem este cabeçalho ele mostra uma tela de aviso no lugar da resposta
+  const PULA_AVISO = { 'X-Pinggy-No-Screen': '1' };
   let base = null;
 
   async function acharServidor(forcar) {
@@ -62,7 +64,7 @@
       ev.preventDefault(); e.textContent = '';
       try {
         const b = await acharServidor();
-        const r = await fetchOriginal(b + '/api/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ usuario: u.value, senha: s.value }) });
+        const r = await fetchOriginal(b + '/api/login', { method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json' }, PULA_AVISO), body: JSON.stringify({ usuario: u.value, senha: s.value }) });
         const j = await r.json().catch(() => ({}));
         if (r.ok && j.chave) { localStorage.setItem(CHAVE, j.chave); location.reload(); return; }
         e.textContent = j.erro || 'Usuário ou senha incorretos.';
@@ -77,9 +79,15 @@
       const v = el.getAttribute(at);
       if (!v || !v.startsWith('/api/')) continue;
       const k = localStorage.getItem(CHAVE);
-      el.setAttribute(at, base + v + (k ? (v.includes('?') ? '&' : '?') + 'k=' + k : ''));
+      const url = base + v + (k ? (v.includes('?') ? '&' : '?') + 'k=' + k : '');
+      if (at === 'href') { el.setAttribute(at, url); continue; }
+      // foto/áudio/vídeo: baixa com o cabeçalho que pula o aviso do túnel e mostra pelo endereço local (blob:)
+      el.removeAttribute(at);
+      if (!midias.has(url)) midias.set(url, fetchOriginal(url, { headers: PULA_AVISO }).then((r) => (r.ok ? r.blob() : Promise.reject(r.status))).then((b) => URL.createObjectURL(b)));
+      midias.get(url).then((b) => el.setAttribute(at, b)).catch(() => { midias.delete(url); el.setAttribute(at, url); });
     }
   }
+  const midias = new Map();
   function ajustarTudo(raiz) { (raiz || document).querySelectorAll && (raiz || document).querySelectorAll('[src^="/api/"],[href^="/api/"],[poster^="/api/"]').forEach(ajustar); }
   new MutationObserver((lista) => {
     for (const m of lista) {
@@ -97,6 +105,7 @@
       const h = new Headers(o.headers || {});
       const chave = localStorage.getItem(CHAVE);
       if (chave) h.set('Authorization', 'Bearer ' + chave);
+      h.set('X-Pinggy-No-Screen', '1');
       try {
         const r = await fetchOriginal(b + caminho, Object.assign({}, o, { headers: h }));
         aviso('');
