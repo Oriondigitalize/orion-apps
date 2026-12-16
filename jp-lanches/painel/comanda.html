@@ -18,7 +18,9 @@ hr { border: 0; border-top: 1px dashed #000; margin: 7px 0; }
 .it { display: flex; justify-content: space-between; gap: 6px; font-weight: 700; font-size: 14px; margin-top: 4px; }
 .det { padding-left: 14px; font-size: 13px; }
 .det::before { content: '» '; }
-.tot { display: flex; justify-content: space-between; font: 900 17px Arial, sans-serif; margin-top: 4px; }
+.tot { display: flex; justify-content: space-between; font: 900 20px Arial, sans-serif; margin-top: 4px; }
+/* nome, telefone, data/hora e valor em negrito forte (pedido do Chefe, 16/12/2026) */
+.dest { font: 900 16px/1.3 Arial, sans-serif; }
 .obs { border: 2px solid #000; padding: 4px 6px; margin-top: 6px; font-weight: 700; }
 .peq { font-size: 11px; }
 .tela { font-family: system-ui, sans-serif; text-align: center; margin-top: 10px; color: #666; }
@@ -41,10 +43,10 @@ fetch('/api/pedidos/' + encodeURIComponent(q.get('id'))).then((r) => r.json()).t
   document.getElementById('c').innerHTML = `
   <div class="c"><div class="loja">${esc(String((p.loja && p.loja.nome) || '').toUpperCase())}</div><div class="peq">pedido pelo WhatsApp · anotado pela ${esc(p.anotadoPor || 'assistente')}</div>
   <div class="num">#${String(p.numero || '').padStart(3, '0')}</div>
-  <div>${d.toLocaleDateString('pt-BR')} ${d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}</div>
+  <div class="dest">${d.toLocaleDateString('pt-BR')} ${d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}</div>
   <div class="tipo">${p.entrega === 'retirada' ? 'RETIRADA NO BALCÃO' : 'ENTREGA'}</div>${p.alterado ? '<div class="tipo">PEDIDO ALTERADO</div>' : ''}</div>
   <hr>
-  <div><b>Cliente:</b> ${esc(p.nomeCliente || '-')}</div><div><b>Tel:</b> ${esc(tel)}</div>
+  <div class="dest">Cliente: ${esc(p.nomeCliente || '-')}</div><div class="dest">Tel: ${esc(tel)}</div>
   ${p.endereco ? `<div><b>End.:</b> ${esc(p.endereco)}</div>` : ''}${p.referencia ? `<div><b>Ref.:</b> ${esc(p.referencia)}</div>` : ''}
   <hr>
   ${(p.itens || []).map((i) => `<div class="it"><span>${i.qtd}x ${esc(i.nome)}</span><span>${brl(i.qtd * i.valor)}</span></div>${i.detalhes ? `<div class="det">${esc(i.detalhes)}</div>` : ''}`).join('')}
