@@ -47,7 +47,7 @@ fetch('/api/pedidos/' + encodeURIComponent(q.get('id'))).then((r) => r.json()).t
   const tel = String(p.telefone || '').replace(/^55/, '').replace(/^(\d{2})(\d+)(\d{4})$/, '($1) $2-$3');
   const soma = (p.itens || []).reduce((s, i) => s + i.qtd * i.valor, 0);
   document.getElementById('c').innerHTML = `
-  ${p.alterado ? `<div class="alt"><b>⚠ PEDIDO ALTERADO ⚠</b><b>Nº ${String(p.numero || '').padStart(3, '0')}</b><span>JOGUE FORA A COMANDA ANTERIOR DO Nº ${esc(String(p.numero || ''))}<br>e faça por esta${p.alteradoEm ? ' · alterado às ' + new Date(p.alteradoEm).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) : ''}${p.alteracoes > 1 ? ' · ' + p.alteracoes + 'ª alteração' : ''}</span></div>` : ''}
+  ${p.alterado ? `<div class="alt"><b>⚠ PEDIDO ALTERADO ⚠</b><b>Nº ${String(p.numero || '').padStart(3, '0')}</b><span>CANCELE O PEDIDO ANTERIOR Nº ${esc(String(p.numero || ''))}<br>jogue a comanda antiga fora e faça por esta (pedido completo)${p.alteradoEm ? ' · alterado às ' + new Date(p.alteradoEm).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) : ''}${p.alteracoes > 1 ? ' · ' + p.alteracoes + 'ª alteração' : ''}</span></div>` : ''}
   <div class="c"><div class="loja">${esc(String((p.loja && p.loja.nome) || '').toUpperCase())}</div><div class="peq">pedido pelo WhatsApp · anotado pela ${esc(p.anotadoPor || 'assistente')}</div>
   <div class="num">#${String(p.numero || '').padStart(3, '0')}</div>
   <div class="dest">${d.toLocaleDateString('pt-BR')} ${d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}</div>
@@ -62,7 +62,7 @@ fetch('/api/pedidos/' + encodeURIComponent(q.get('id'))).then((r) => r.json()).t
   ${p.entrega === 'retirada' ? '' : p.loja && p.loja.taxaEntrega === 0 ? '<div class="peq">entrega grátis</div>' : p.loja && p.loja.taxaEntrega ? `<div class="peq">+ taxa de entrega ${brl(p.loja.taxaEntrega)}</div>` : '<div class="peq">+ taxa de entrega do bairro</div>'}
   <div style="margin-top:4px"><b>Pagamento:</b> ${esc(pag[p.pagamento] || p.pagamento || '-')}${p.troco ? ` · troco p/ ${esc(p.troco)}` : ''}</div>
   ${p.obsEquipe ? `<div class="obs">OBS: ${esc(p.obsEquipe)}</div>` : ''}
-  ${p.alterado ? `<div class="altx">PEDIDO Nº ${esc(String(p.numero || ''))} ALTERADO · SUBSTITUI A COMANDA ANTERIOR</div>` : ''}
+  ${p.alterado ? `<div class="altx">PEDIDO Nº ${esc(String(p.numero || ''))} ALTERADO · CANCELE A COMANDA ANTERIOR · ESTA É O PEDIDO COMPLETO</div>` : ''}
   <hr><div class="c peq">${esc(p.clube || 'Clube')}: este pedido vale ${p.pontos || 0} pontos</div>
   <div class="tela">prévia da comanda (80 mm)</div>`;
   if (q.get('imprimir')) setTimeout(() => window.print(), 300);
