@@ -13,6 +13,9 @@ body { width: 80mm; padding: 4mm 4mm 8mm; font: 13px/1.35 'Courier New', monospa
 .c { text-align: center; }
 .loja { font: 900 22px/1.1 Arial Black, Arial, sans-serif; letter-spacing: 1px; }
 .num { font: 900 30px/1 Arial Black, Arial, sans-serif; margin: 6px 0 2px; }
+.retira { background: #000; color: #fff; text-align: center; padding: 10px 4px; margin: 6px 0; font: 900 34px/1.05 Arial Black, Arial, sans-serif; letter-spacing: 1px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.retira small { display: block; font: 900 15px/1.2 Arial, sans-serif; letter-spacing: 0; margin-top: 4px; }
+.ender { font: 900 19px/1.2 Arial Black, Arial, sans-serif; text-transform: uppercase; border: 3px solid #000; padding: 5px 6px; margin: 4px 0; }
 .tipo { display: inline-block; border: 2px solid #000; padding: 2px 8px; font-weight: 900; font-size: 15px; margin: 4px 0; }
 hr { border: 0; border-top: 1px dashed #000; margin: 7px 0; }
 .it { display: flex; justify-content: space-between; gap: 6px; font-weight: 700; font-size: 14px; margin-top: 4px; }
@@ -53,16 +56,16 @@ fetch('/api/pedidos/' + encodeURIComponent(q.get('id'))).then((r) => r.json()).t
   <div class="c"><div class="loja">${esc(String((p.loja && p.loja.nome) || '').toUpperCase())}</div><div class="peq">pedido pelo WhatsApp · anotado pela ${esc(p.anotadoPor || 'assistente')}</div>
   <div class="num">#${String(p.numero || '').padStart(3, '0')}</div>
   <div class="dest">${d.toLocaleDateString('pt-BR')} ${d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}</div>
-  <div class="tipo">${p.entrega === 'retirada' ? 'RETIRADA NO BALCÃO' : 'ENTREGA'}</div></div>
+  ${p.entrega === 'retirada' ? '<div class="retira">RETIRADA<small>CLIENTE BUSCA NO BALCÃO · NÃO É ENTREGA</small></div>' : '<div class="tipo" style="font-size:20px">ENTREGA</div>'}</div>
   <hr>
   <div class="dest">Cliente: ${esc(p.nomeCliente || '-')}</div><div class="dest">Tel: ${esc(tel)}</div>
-  ${p.endereco ? `<div><b>End.:</b> ${esc(p.endereco)}</div>` : ''}${p.referencia ? `<div><b>Ref.:</b> ${esc(p.referencia)}</div>` : ''}
+  ${p.entrega !== 'retirada' && p.endereco ? `<div class="ender">${esc(p.endereco)}</div>` : ''}${p.referencia ? `<div style="font-weight:900;text-transform:uppercase">REF.: ${esc(p.referencia)}</div>` : ''}
   <hr>
   ${(p.itens || []).map((i) => `<div class="it"><span>${i.qtd}x ${esc(i.nome)}</span><span>${brl(i.qtd * i.valor)}</span></div>${i.detalhes ? `<div class="det">${esc(i.detalhes)}</div>` : ''}`).join('')}
   <hr>
   <div class="tot"><span>TOTAL</span><span>${brl(soma)}</span></div>
   ${p.entrega === 'retirada' ? '' : p.loja && p.loja.taxaEntrega === 0 ? '<div class="peq">entrega grátis</div>' : p.loja && p.loja.taxaEntrega ? `<div class="peq">+ taxa de entrega ${brl(p.loja.taxaEntrega)}</div>` : '<div class="peq">+ taxa de entrega do bairro</div>'}
-  <div style="margin-top:4px"><b>Pagamento:</b> ${esc(pag[p.pagamento] || p.pagamento || '-')}${p.troco ? ` · troco p/ ${esc(p.troco)}` : ''}</div>
+  <div style="margin-top:4px"><b>Pagamento:</b> ${esc(pag[p.pagamento] || p.pagamento || (p.entrega === 'retirada' ? 'PAGA NO BALCÃO' : 'a confirmar'))}${p.troco ? ` · troco p/ ${esc(p.troco)}` : ''}</div>
   ${p.pagamento === 'pix' ? (p.pago ? '<div class="pixok">PIX PAGO ✔</div>' : '<div class="pixno">PIX · NÃO PAGO</div>') : ''}
   ${p.obsEquipe ? `<div class="obs">OBS: ${esc(p.obsEquipe)}</div>` : ''}
   ${p.alterado ? `<div class="altx">PEDIDO Nº ${esc(String(p.numero || ''))}${p.motivoAlteracao === 'PIX PAGO' ? ' · PIX PAGO · TROQUE A NOTINHA ANTERIOR' : ' ALTERADO · CANCELE A COMANDA ANTERIOR · ESTA É O PEDIDO COMPLETO'}</div>` : ''}

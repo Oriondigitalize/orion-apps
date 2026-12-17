@@ -590,6 +590,12 @@ body[data-vista=conversas] .wa-faixa{margin:8px 8px 6px}
   body[data-vista=conversas] .conv{height:calc(100vh - 74px)}
 }
 [data-papel=loja] [data-so-orion]{display:none!important}
+@keyframes piscaChamou{0%,100%{background:#7f1d1d;box-shadow:inset 6px 0 0 #ff2d2d,0 0 0 2px #ff2d2d}50%{background:#dc2626;box-shadow:inset 6px 0 0 #fff,0 0 14px 3px #ff2d2d}}
+.citem.chamou{animation:piscaChamou 1s ease-in-out infinite;border-radius:10px;color:#fff}
+.citem.chamou .nm,.citem.chamou .qd,.citem.chamou .cx *{color:#fff!important}
+.citem.chamou .nm::before{content:'🚨 ';}
+@keyframes piscaBt{0%,100%{background:#dc2626;color:#fff}50%{background:#fff;color:#dc2626}}
+#filtros .alerta-f{animation:piscaBt 1s infinite;font-weight:900}
 </style>
 <link rel="stylesheet" href="novo.css">
 </head>
@@ -791,10 +797,11 @@ function desenharLista(todas) {
   const conta = (f) => doFiltro(f).length;
   if (FILTRO === 'arquivadas' && !arq.length) FILTRO = 'todas';
   $('#filtros').innerHTML = [...FILTROS, ...(arq.length ? [['arquivadas', 'Arquivadas']] : [])].map(([f, r]) => `<button class="${FILTRO === f ? 'on' : ''}${f === 'aguardando' && conta(f) ? ' alerta-f' : ''}" onclick="FILTRO='${f}';desenharLista(TODAS)">${r}${conta(f) ? ` <span>${conta(f)}</span>` : ''}</button>`).join('');
-  const lista = doFiltro(FILTRO);
+  // 17/12 (Chefe): quem chamou atendente vai pro topo da lista, piscando em vermelho
+  const lista = doFiltro(FILTRO).slice().sort((a, b) => (b.modo === 'aguardando') - (a.modo === 'aguardando'));
   const rot = { bot: 'Assistente', humano: 'Atendente', aguardando: 'Chamou atendente' };
   const vazio = BUSCA ? `Nada encontrado para "${esc(BUSCA)}".` : FILTRO !== 'todas' ? 'Nenhuma conversa neste filtro.' : 'Nenhuma conversa ainda. Mande uma mensagem no WhatsApp ou use o simulador.';
-  el.innerHTML = lista.map((c) => `<div class="citem ${c.id === CONV ? 'on' : ''}${c.naoLidas ? ' nao-lida' : ''}" onclick="abrirConversa('${c.id}')" oncontextmenu="event.preventDefault();menuConv('${c.id}', this, event)">${avatar(c.nome, c.telefone, c.foto)}<div class="cx"><div class="n"><span class="nm">${esc(nomeVisivel(c.nome, c.telefone))}</span><span class="qd">${c.em ? hora(c.em) : ''}</span></div><div class="u">${c.canal === 'whatsapp' ? '' : ic('teste')}<span class="ul">${/^\(áudio transcrito\)|^\[áudio\]/.test(c.ultima || '') ? ic('mic', 'p') + ' Áudio' : esc(c.ultima)}</span>${c.naoLidas ? `<span class="nl">${c.naoLidas}</span>` : ''}</div><div class="u3"><span class="modo m-${c.modo}">${rot[c.modo]}</span><button class="seta-conv" onclick="event.stopPropagation();menuConv('${c.id}', this)" aria-label="Opções da conversa" title="Opções"><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button></div></div></div>`).join('') || `<div class="citem muted">${vazio}</div>`;
+  el.innerHTML = lista.map((c) => `<div class="citem ${c.id === CONV ? 'on' : ''}${c.naoLidas ? ' nao-lida' : ''}${c.modo === 'aguardando' ? ' chamou' : ''}" onclick="abrirConversa('${c.id}')" oncontextmenu="event.preventDefault();menuConv('${c.id}', this, event)">${avatar(c.nome, c.telefone, c.foto)}<div class="cx"><div class="n"><span class="nm">${esc(nomeVisivel(c.nome, c.telefone))}</span><span class="qd">${c.em ? hora(c.em) : ''}</span></div><div class="u">${c.canal === 'whatsapp' ? '' : ic('teste')}<span class="ul">${/^\(áudio transcrito\)|^\[áudio\]/.test(c.ultima || '') ? ic('mic', 'p') + ' Áudio' : esc(c.ultima)}</span>${c.naoLidas ? `<span class="nl">${c.naoLidas}</span>` : ''}</div><div class="u3"><span class="modo m-${c.modo}">${rot[c.modo]}</span><button class="seta-conv" onclick="event.stopPropagation();menuConv('${c.id}', this)" aria-label="Opções da conversa" title="Opções"><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button></div></div></div>`).join('') || `<div class="citem muted">${vazio}</div>`;
   const n = todas.filter((c) => c.modo === 'aguardando').length;
   $('#bolha').textContent = n; $('#bolha').style.display = n ? 'inline' : 'none';
 }
