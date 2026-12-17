@@ -34,7 +34,7 @@ hr { border: 0; border-top: 1px dashed #000; margin: 6px 0; }
 <body>
 <div class="tela">
   <input type="date" id="dia" hidden>
-  <button onclick="window.print()">🖨️ Imprimir fechamento</button>
+  <button onclick="window.print()">🖨️ Imprimir fechamento</button><button onclick="exportarExcel()" style="background:#0f6b2a">📊 Exportar Excel</button>
 </div>
 <div id="c">carregando…</div>
 <script>
@@ -48,6 +48,95 @@ const agora = new Date(); const base = new Date(agora); if (agora.getHours() < 6
 const q = new URLSearchParams(location.search);
 const campo = document.getElementById('dia'); campo.value = q.get('dia') || iso(base);
 campo.onchange = () => { location.search = '?dia=' + campo.value; };
+let PS = [];
+const ST = { 'em preparo': 'Em preparo', 'saiu para entrega': 'Saiu pra entrega', 'pronto para retirada': 'Pronto pra retirar', entregue: 'Entregue', cancelado: 'Cancelado' };
+const carregarJs = (src) => new Promise((ok, erro) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = erro; document.head.appendChild(s); });
+// Exportar Excel (pedido do Chefe, 16/12/2026: o JP fecha o caixa no Excel). Três abas: Pedidos, Itens e Resumo.
+async function exportarExcel() {
+  if (!window.ExcelJS) { try { await carregarJs('https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js'); } catch { alert('Não deu para carregar o gerador de Excel. Confira a internet.'); return; } }
+  const dia = campo.value.split('-').reverse().join('/');
+  const VERDE = 'FF1A8E35', VERDE_CLARO = 'FFE8F5EC', AMARELO = 'FFFDF105', BRL = '"R$" #,##0.00';
+  const borda = { top: { style: 'thin', color: { argb: 'FFBBBBBB' } }, left: { style: 'thin', color: { argb: 'FFBBBBBB' } }, bottom: { style: 'thin', color: { argb: 'FFBBBBBB' } }, right: { style: 'thin', color: { argb: 'FFBBBBBB' } } };
+  const wb = new ExcelJS.Workbook(); wb.creator = 'Painel JP Lanches'; wb.created = new Date();
+  const cab = (ws, titulo, ncol) => {
+    ws.mergeCells(1, 1, 1, ncol); const t = ws.getCell(1, 1);
+    t.value = `JP LANCHES · ${titulo} · ${dia}`; t.font = { bold: true, size: 16, color: { argb: 'FFFFFFFF' } };
+    t.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: VERDE } }; t.alignment = { vertical: 'middle', horizontal: 'center' }; ws.getRow(1).height = 30;
+  };
+  const tabela = (ws, cols, linhas, inicio = 2) => {
+    ws.columns = cols.map((c) => ({ key: c.k, width: c.w }));
+    const h = ws.getRow(inicio); cols.forEach((c, i) => { const cel = h.getCell(i + 1); cel.value = c.t; cel.font = { bold: true, color: { argb: 'FFFFFFFF' } }; cel.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF333333' } }; cel.alignment = { vertical: 'middle', horizontal: 'center', wrapText: true }; cel.border = borda; });
+    h.height = 22;
+    linhas.forEach((l, n) => {
+      const r = ws.getRow(inicio + 1 + n);
+      cols.forEach((c, i) => { const cel = r.getCell(i + 1); cel.value = l[c.k] ?? ''; cel.border = borda; cel.alignment = { vertical: 'top', wrapText: !!c.quebra, horizontal: c.al || 'left' }; if (c.brl) cel.numFmt = BRL; if (n % 2) cel.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: VERDE_CLARO } }; });
+    });
+    ws.views = [{ state: 'frozen', ySplit: inicio }];
+    ws.autoFilter = { from: { row: inicio, column: 1 }, to: { row: inicio, column: cols.length } };
+    return inicio + linhas.length; // última linha de dados
+  };
+  const linhaTotal = (ws, linha, rotuloCol, valores) => {
+    const r = ws.getRow(linha); r.getCell(rotuloCol).value = 'TOTAL';
+    for (const [col, f] of valores) { r.getCell(col).value = f; r.getCell(col).numFmt = typeof f === 'object' && f.brl === false ? '0' : BRL; }
+    r.eachCell((c) => { c.font = { bold: true, size: 12 }; c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: AMARELO } }; c.border = borda; });
+  };
+  const nomeDe = (p) => String((p.cliente && p.cliente.nome) || p.nomeCliente || '').replace(/^[^\p{L}\d]+/u, '').trim();
+  const tel = (t) => String(t || '').replace(/^55/, '').replace(/^(\d{2})(\d+)(\d{4})$/, '($1) $2-$3');
+  // aba 1: Pedidos
+  const w1 = wb.addWorksheet('Pedidos', { pageSetup: { orientation: 'landscape', fitToPage: true, fitToWidth: 1, fitToHeight: 0 } });
+  cab(w1, 'FECHAMENTO DE CAIXA', 16);
+  const c1 = [
+    { k: 'n', t: 'Nº', w: 6, al: 'center' }, { k: 'hora', t: 'Hora', w: 8, al: 'center' }, { k: 'cliente', t: 'Cliente', w: 22 }, { k: 'tel', t: 'Telefone', w: 16 },
+    { k: 'tipo', t: 'Entrega / Retirada', w: 12, al: 'center' }, { k: 'end', t: 'Endereço', w: 38, quebra: true }, { k: 'ref', t: 'Referência', w: 22, quebra: true },
+    { k: 'itens', t: 'Itens do pedido', w: 44, quebra: true }, { k: 'qtd', t: 'Qtd itens', w: 8, al: 'center' }, { k: 'pag', t: 'Pagamento', w: 13, al: 'center' },
+    { k: 'troco', t: 'Troco p/', w: 10, al: 'center' }, { k: 'total', t: 'Valor', w: 12, brl: true, al: 'right' }, { k: 'status', t: 'Situação', w: 16, al: 'center' },
+    { k: 'entregador', t: 'Entregador', w: 18 }, { k: 'canal', t: 'Origem', w: 18 }, { k: 'obs', t: 'Observações', w: 40, quebra: true }];
+  const l1 = PS.map((p) => ({
+    n: p.numero || '', hora: hhmm(p.data), cliente: nomeDe(p), tel: tel(p.cliente && p.cliente.telefone),
+    tipo: p.entrega === 'retirada' ? 'Retirada' : 'Entrega', end: p.entrega === 'retirada' ? '' : p.endereco || '', ref: p.referencia || '',
+    itens: (p.itens || []).map((i) => `${i.qtd}x ${i.nome}${i.detalhes ? ' (' + i.detalhes + ')' : ''}`).join('\n'),
+    qtd: (p.itens || []).reduce((s, i) => s + (Number(i.qtd) || 1), 0), pag: PAG[p.pagamento] || 'A confirmar',
+    troco: p.pagamento === 'dinheiro' && p.troco && !/^(sem|n[aã]o)/i.test(p.troco) ? p.troco : '', total: Number(p.total) || 0,
+    status: ST[p.status] || p.status || '', entregador: '', canal: p.canal || 'WhatsApp', obs: [p.obsEquipe, p.alterado ? 'pedido alterado' : ''].filter(Boolean).join(' · ') }));
+  const u1 = tabela(w1, c1, l1);
+  linhaTotal(w1, u1 + 1, 11, [[9, { formula: `SUM(I3:I${u1})` }], [12, { formula: `SUM(L3:L${u1})` }]]);
+  w1.getCell(u1 + 1, 9).numFmt = '0';
+  // aba 2: Itens (uma linha por item)
+  const w2 = wb.addWorksheet('Itens');
+  cab(w2, 'ITENS VENDIDOS', 8);
+  const c2 = [{ k: 'n', t: 'Nº pedido', w: 9, al: 'center' }, { k: 'hora', t: 'Hora', w: 8, al: 'center' }, { k: 'cliente', t: 'Cliente', w: 22 }, { k: 'item', t: 'Item', w: 28 },
+    { k: 'qtd', t: 'Qtd', w: 6, al: 'center' }, { k: 'unit', t: 'Valor unit.', w: 12, brl: true, al: 'right' }, { k: 'sub', t: 'Subtotal', w: 12, brl: true, al: 'right' }, { k: 'det', t: 'Detalhes / acréscimos', w: 40, quebra: true }];
+  const l2 = []; PS.forEach((p) => (p.itens || []).forEach((i) => l2.push({ n: p.numero || '', hora: hhmm(p.data), cliente: nomeDe(p), item: i.nome, qtd: Number(i.qtd) || 1, unit: Number(i.valor) || 0, sub: (Number(i.qtd) || 1) * (Number(i.valor) || 0), det: i.detalhes || '' })));
+  const u2 = tabela(w2, c2, l2);
+  linhaTotal(w2, u2 + 1, 4, [[5, { formula: `SUM(E3:E${u2})` }], [7, { formula: `SUM(G3:G${u2})` }]]);
+  w2.getCell(u2 + 1, 5).numFmt = '0';
+  // aba 3: Resumo
+  const w3 = wb.addWorksheet('Resumo');
+  cab(w3, 'RESUMO DO CAIXA', 3);
+  w3.columns = [{ width: 30 }, { width: 12 }, { width: 16 }];
+  let r = 3;
+  const bloco = (titulo, linhas) => {
+    const h = w3.getRow(r++); ['' + titulo, 'Qtd', 'Valor'].forEach((v, i) => { const c = h.getCell(i + 1); c.value = v; c.font = { bold: true, color: { argb: 'FFFFFFFF' } }; c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF333333' } }; c.border = borda; });
+    for (const [rot, qtd, val] of linhas) { const l = w3.getRow(r++); l.getCell(1).value = rot; l.getCell(2).value = qtd; l.getCell(3).value = val; l.getCell(3).numFmt = BRL; l.getCell(2).alignment = { horizontal: 'center' }; [1, 2, 3].forEach((i) => (l.getCell(i).border = borda)); }
+    r++;
+  };
+  const fx = (f) => ({ formula: f });
+  bloco('Geral', [['Pedidos do turno', fx(`COUNTA(Pedidos!A3:A${u1})`), fx(`SUM(Pedidos!L3:L${u1})`)],
+    ['Ticket médio', '', fx(`IFERROR(SUM(Pedidos!L3:L${u1})/COUNTA(Pedidos!A3:A${u1}),0)`)]]);
+  bloco('Por forma de pagamento', ['Pix', 'Cartão', 'Dinheiro', 'A confirmar'].map((k) => [k, fx(`COUNTIF(Pedidos!J3:J${u1},"${k}")`), fx(`SUMIF(Pedidos!J3:J${u1},"${k}",Pedidos!L3:L${u1})`)]));
+  bloco('Entrega x retirada', ['Entrega', 'Retirada'].map((k) => [k, fx(`COUNTIF(Pedidos!E3:E${u1},"${k}")`), fx(`SUMIF(Pedidos!E3:E${u1},"${k}",Pedidos!L3:L${u1})`)]));
+  bloco('Por entregador (preencha a coluna Entregador na aba Pedidos)', [['Escreva o nome aqui →', '', ''], ['', '', ''], ['', '', '']]);
+  // fórmulas por entregador: quem preencher o nome na coluna A vê qtd e valor
+  for (let k = r - 4; k <= r - 2; k++) { w3.getCell(k, 2).value = fx(`IF(A${k}="","",COUNTIF(Pedidos!N3:N${u1},A${k}))`); w3.getCell(k, 3).value = fx(`IF(A${k}="","",SUMIF(Pedidos!N3:N${u1},A${k},Pedidos!L3:L${u1}))`); }
+  w3.getCell(r - 4, 1).value = '';
+  const vend = {}; l2.forEach((i) => { const v = vend[i.item] || (vend[i.item] = [0, 0]); v[0] += i.qtd; v[1] += i.sub; });
+  bloco('Mais vendidos', Object.entries(vend).sort((a, b) => b[1][0] - a[1][0]).map(([n, [q, v]]) => [n, q, v]));
+  w3.getCell(r, 1).value = 'Cancelados não entram. Taxa de entrega não está somada (entrega grátis). Gerado pelo painel em ' + new Date().toLocaleString('pt-BR');
+  w3.getCell(r, 1).font = { italic: true, size: 9, color: { argb: 'FF777777' } };
+  const buf = await wb.xlsx.writeBuffer();
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
+  a.download = `Caixa JP Lanches ${campo.value}.xlsx`; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
+}
 async function carregar() {
   const [a, m, d] = campo.value.split('-').map(Number);
   const ini = new Date(a, m - 1, d, 12, 0, 0), fim = new Date(a, m - 1, d + 1, 6, 0, 0);
@@ -57,7 +146,7 @@ async function carregar() {
     const r = await (await fetch(`/api/pedidos?periodo=${dias}&limite=200&inicio=${i}`)).json();
     lista.push(...r.itens); if (r.itens.length < 200) break;
   }
-  const ps = lista.filter((p) => { const t = Date.parse(p.data); return t >= ini && t < fim; }).sort((x, y) => (x.numero || 0) - (y.numero || 0) || x.data.localeCompare(y.data));
+  const ps = PS = lista.filter((p) => { const t = Date.parse(p.data); return t >= ini && t < fim; }).sort((x, y) => (x.numero || 0) - (y.numero || 0) || x.data.localeCompare(y.data));
   const total = ps.reduce((t, p) => t + (Number(p.total) || 0), 0);
   const nome = (p) => String((p.cliente && p.cliente.nome) || p.nomeCliente || 'Cliente').replace(/^[^\p{L}\d]+/u, '').slice(0, 22);
   document.getElementById('c').innerHTML = `
