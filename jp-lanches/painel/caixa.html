@@ -125,10 +125,9 @@ async function exportarExcel() {
     ['Ticket médio', '', fx(`IFERROR(SUM(Pedidos!L3:L${u1})/COUNTA(Pedidos!A3:A${u1}),0)`)]]);
   bloco('Por forma de pagamento', ['Pix', 'Cartão', 'Dinheiro', 'A confirmar'].map((k) => [k, fx(`COUNTIF(Pedidos!J3:J${u1},"${k}")`), fx(`SUMIF(Pedidos!J3:J${u1},"${k}",Pedidos!L3:L${u1})`)]));
   bloco('Entrega x retirada', ['Entrega', 'Retirada'].map((k) => [k, fx(`COUNTIF(Pedidos!E3:E${u1},"${k}")`), fx(`SUMIF(Pedidos!E3:E${u1},"${k}",Pedidos!L3:L${u1})`)]));
-  bloco('Por entregador (preencha a coluna Entregador na aba Pedidos)', [['Escreva o nome aqui →', '', ''], ['', '', ''], ['', '', '']]);
+  bloco('Por entregador (preencha a coluna Entregador na aba Pedidos)', [['', '', ''], ['', '', ''], ['', '', ''], ['', '', ''], ['', '', '']]);
   // fórmulas por entregador: quem preencher o nome na coluna A vê qtd e valor
-  for (let k = r - 4; k <= r - 2; k++) { w3.getCell(k, 2).value = fx(`IF(A${k}="","",COUNTIF(Pedidos!N3:N${u1},A${k}))`); w3.getCell(k, 3).value = fx(`IF(A${k}="","",SUMIF(Pedidos!N3:N${u1},A${k},Pedidos!L3:L${u1}))`); }
-  w3.getCell(r - 4, 1).value = '';
+  for (let k = r - 6; k <= r - 2; k++) { w3.getCell(k, 2).value = fx(`IF(A${k}="","",COUNTIF(Pedidos!N3:N${u1},A${k}))`); w3.getCell(k, 3).value = fx(`IF(A${k}="","",SUMIF(Pedidos!N3:N${u1},A${k},Pedidos!L3:L${u1}))`); }
   const vend = {}; l2.forEach((i) => { const v = vend[i.item] || (vend[i.item] = [0, 0]); v[0] += i.qtd; v[1] += i.sub; });
   bloco('Mais vendidos', Object.entries(vend).sort((a, b) => b[1][0] - a[1][0]).map(([n, [q, v]]) => [n, q, v]));
   w3.getCell(r, 1).value = 'Cancelados não entram. Taxa de entrega não está somada (entrega grátis). Gerado pelo painel em ' + new Date().toLocaleString('pt-BR');
