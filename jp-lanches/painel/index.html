@@ -1041,18 +1041,25 @@ async function pedidos(q) {
     <footer class="pc-pe"><div class="pc-tot"><small>Total</small><b>${brl(p.total)}</b></div><div class="pc-bts"><button class="pc-bt" onclick="imprimir('${p.id}')" title="Imprimir a comanda (80 mm)">Imprimir</button>${botoes(p)}</div></footer>
   </article>`;
   };
+  // 17/12 (dono da JP): pedidos de ontem e de hoje estavam misturados. Separa por dia de trabalho (vira às 6h).
+  const diaDe = (d) => { const x = new Date(Date.parse(d) - 6 * 3600e3); x.setHours(0, 0, 0, 0); return x.getTime(); };
+  const diaTxt = (k) => { const h = diaDe(new Date().toISOString()), w = new Date(k).toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: '2-digit' }); return k === h ? 'Hoje · ' + w : k === h - 864e5 ? 'Ontem · ' + w : w; };
+  const porDia = (lista) => { let ult = null, out = ''; const conta = {}; lista.forEach((p) => { const k = diaDe(p.data); conta[k] = (conta[k] || 0) + 1; });
+    lista.forEach((p) => { const k = diaDe(p.data); if (k !== ult) { ult = k; out += `<div class="pc-dia" style="grid-column:1/-1;display:flex;align-items:center;gap:10px;margin:${out ? '14px' : '0'} 0 -4px;font-weight:800;font-size:17px;text-transform:capitalize">${esc(diaTxt(k))}<span class="muted" style="font-weight:600;font-size:13px;text-transform:none">${conta[k]} pedido${conta[k] === 1 ? '' : 's'}</span><span style="flex:1;height:2px;background:var(--linha,#ddd)"></span></div>`; } out += cartao(p); });
+    return out; };
   const linha = (p) => `<tr><td class="muted" style="white-space:nowrap">${quando(p.data)}</td><td><b>${esc(p.cliente.nome || '—')}</b><div class="muted" style="font-size:12px">${p.cliente.telefone ? mascara(p.cliente.telefone) : ''}</div></td><td>${esc(p.canal || '')}</td><td style="font-size:13px">${(p.itens || []).map(itemTxt).join('<br>')}</td><td class="muted">${esc(p.bairro || '')}</td><td style="font-weight:800;white-space:nowrap">${brl(p.total)}</td></tr>`;
   $('#main').innerHTML = `<div class="cab"><div><h1>Pedidos</h1><p>${int(r.total)} pedido${r.total === 1 ? '' : 's'}${EU.geral ? ' · ' + brl(r.soma) : ''}</p><label style="display:flex;gap:6px;align-items:center;font-weight:700;margin-top:6px"><input type="checkbox" id="autoImp" ${CFG.bot.imprimirAuto ? 'checked' : ''} onchange="impAuto(this.checked)"> imprimir a comanda sozinho quando chegar pedido</label><button class="pc-bt" style="margin-top:6px" onclick="sinoTeste()">🔔 Testar o sino do pedido</button> <button class="pc-bt prim" style="margin-top:6px" onclick="window.open('caixa.html','_blank')">💰 Fechar caixa</button></div><label class="busca">${ic('busca')}<input id="buscaPed" placeholder="Buscar cliente, item ou endereço" value="${esc(PF.q)}"></label></div>
   <div class="pf-barra"><div class="pf-seg grande">${seg('origem', 'duda', 'Pedidos do WhatsApp')}${seg('origem', 'antigos', 'Pedidos antigos')}</div><div class="pf-seg">${PF_PERIODO.map(([k, rot]) => seg('periodo', k, rot)).join('')}</div></div>
   ${PF.origem === 'duda' ? `<div class="pt-linha">${tile('', 'Todos', totSt)}${PF_STATUS.slice(1).map(([k]) => tile(k, ST[k][1], r.cont[k] || 0)).join('')}</div>` : ''}
   ${PF.origem === 'duda'
-    ? `<div class="pc-grade">${r.itens.map(cartao).join('') || `<div class="pc-vazio">${ic('sacola')}<b>Nenhum pedido ${PF.status ? 'com essa situação' : 'nesse período'}</b><span>Quando a ${esc(CFG.bot.nome)} fechar um pedido no WhatsApp, ele aparece aqui.</span></div>`}</div>${pgs}`
+    ? `<div class="pc-grade">${porDia(r.itens) || `<div class="pc-vazio">${ic('sacola')}<b>Nenhum pedido ${PF.status ? 'com essa situação' : 'nesse período'}</b><span>Quando a ${esc(CFG.bot.nome)} fechar um pedido no WhatsApp, ele aparece aqui.</span></div>`}</div>${pgs}`
     : `<div class="box" style="overflow-x:auto"><table><tr><th>Quando</th><th>Cliente</th><th>Canal</th><th>Itens</th><th>Bairro</th><th>Total</th></tr>${r.itens.map(linha).join('') || '<tr><td colspan=6 class="muted">Nenhum pedido nesse período.</td></tr>'}</table>${pgs}</div>`}`;
   let t; $('#buscaPed').oninput = (e) => { clearTimeout(t); t = setTimeout(() => pedidos(e.target.value), 300); };
   if (busca) { $('#buscaPed').focus(); $('#buscaPed').setSelectionRange(PF.q.length, PF.q.length); }
 }
 // Comanda 80 mm (painel padrão Orion, vinda da JP Lanches): Chrome com --kiosk-printing imprime sem perguntar
-function imprimir(id) {
+function imprimir(id, auto) {
+  if (!auto) pararSino(id); // clicou em Imprimir: o sino desse pedido para
   const f = document.createElement('iframe');
   f.style.cssText = 'position:fixed;width:0;height:0;border:0;right:0;bottom:0';
   f.src = 'comanda.html?id=' + encodeURIComponent(id) + '&imprimir=1'; document.body.appendChild(f);
@@ -1067,6 +1074,7 @@ async function saiposEnviar(id) {
 async function pedStatus(id, st, avisa) {
   if (st === 'cancelado' && !confirm('Marcar este pedido como cancelado?')) return;
   await api(`/api/pedidos/${id}/status`, { body: { status: st } });
+  if (st !== 'em preparo') pararSino(id);
   toast(avisa ? (st === 'saiu para entrega' ? 'Cliente avisado: saiu pra entrega' : 'Cliente avisado: pronto pra retirar') : st === 'entregue' ? 'Pedido entregue' : st === 'cancelado' ? 'Pedido cancelado' : 'Pedido voltou para preparo');
   if (VIEW === 'pedidos') pedidos();
   contarPedidos();
@@ -1647,9 +1655,10 @@ function alarme() {
 // no celular o aviso é o som alto; no computador continua o bip
 const somAtendimento = () => (celular() ? alarme() : (bip(), setTimeout(bip, 450)));
 function bip() { try { const c = new AudioContext(), o = c.createOscillator(), g = c.createGain(); o.connect(g); g.connect(c.destination); o.frequency.value = 880; g.gain.value = .15; o.start(); setTimeout(() => { o.frequency.value = 660; }, 160); setTimeout(() => { o.stop(); c.close(); }, 380); } catch {} }
-// SINO DE PEDIDO (dono da JP, 16/12: "um bem chato mesmo", tipo o do iFood): toca sem parar a cada 3 s
-// até alguém mexer no painel (clique, toque ou tecla) ou abrir a aba Pedidos. Para sozinho em 5 min.
-let tSino = null, fimSino = 0;
+// SINO DE PEDIDO (dono da JP, 17/12: tocava direto e incomodava): chegou pedido, toca 5 s. Se ninguém clicar em
+// Imprimir naquele pedido em 1 min, toca 5 s de novo, e assim a cada minuto (desiste depois de 30 min).
+// Para também se o pedido mudar de situação (saiu, entregue, cancelado). Impressão automática não conta (ainda abre a janela).
+const SINO_PEND = new Map(); let tSino = null, proxSino = 0;
 function badalada(t) {
   const c = audio(); if (!c) return;
   const sat = c.createWaveShaper(), curva = new Float32Array(512);
@@ -1663,15 +1672,19 @@ function badalada(t) {
     o.connect(g); g.connect(sat); o.start(t); o.stop(t + dur + 0.05);
   });
 }
-function tocarSino() { const c = audio(); if (!c) return; try { const t = c.currentTime + 0.02; [0, 0.32, 0.64, 1.3, 1.62, 1.94].forEach((d) => badalada(t + d)); } catch {} try { navigator.vibrate && navigator.vibrate([400, 150, 400, 150, 400]); } catch {} }
-function pararSino() { clearInterval(tSino); tSino = null; }
-function sino() {
-  tocarSino(); fimSino = Date.now() + 5 * 60000;
-  if (tSino) return;
-  tSino = setInterval(() => { if (Date.now() > fimSino) return pararSino(); tocarSino(); }, 3000);
+function tocarSino() { const c = audio(); if (!c) return; try { const t = c.currentTime + 0.02; [0, 0.32, 0.64, 1.3, 1.62, 1.94, 2.6, 2.92, 3.24, 3.9, 4.22].forEach((d) => badalada(t + d)); } catch {} try { navigator.vibrate && navigator.vibrate([400, 150, 400, 150, 400, 150, 400]); } catch {} }
+function pararSino(id) { if (id) SINO_PEND.delete(id); if (!SINO_PEND.size) { clearInterval(tSino); tSino = null; } }
+function sino(id) {
+  tocarSino(); proxSino = Date.now() + 60000;
+  if (id) SINO_PEND.set(id, Date.now());
+  if (tSino || !SINO_PEND.size) return;
+  tSino = setInterval(() => {
+    for (const [k, em] of SINO_PEND) if (Date.now() - em > 30 * 60000) SINO_PEND.delete(k);
+    if (!SINO_PEND.size) return pararSino();
+    if (Date.now() >= proxSino) { tocarSino(); proxSino = Date.now() + 60000; }
+  }, 5000);
 }
-function sinoTeste() { tocarSino(); toast('Esse é o sino que toca quando chega pedido (repete até alguém mexer no painel)'); }
-['pointerdown', 'keydown', 'touchstart'].forEach((ev) => document.addEventListener(ev, () => { if (tSino) setTimeout(pararSino, 50); }, { passive: true }));
+function sinoTeste() { tocarSino(); toast('Esse é o sino do pedido: toca 5 s e repete a cada 1 min até clicar em Imprimir no pedido'); }
 const es = new EventSource('/api/eventos');
 es.addEventListener('mensagem', (e) => {
   const d = JSON.parse(e.data);
@@ -1728,11 +1741,11 @@ es.addEventListener('wa-estado', (e) => {
 es.addEventListener('pedido-saipos', () => { if (VIEW === 'pedidos') pedidos(); });
 es.addEventListener('pedido-status', () => { contarPedidos(); if (VIEW === 'pedidos') pedidos(); });
 es.addEventListener('pedido', (e) => {
-  const d = JSON.parse(e.data); sino();
+  const d = JSON.parse(e.data); sino(d.pedido);
   contarPedidos(); if (VIEW === 'pedidos') pedidos();
   aviso('ped', 'recibo', 'laranja', `${d.alterado ? 'Pedido alterado' : 'Pedido novo'}${d.numero ? ' nº ' + d.numero : ''} pelo WhatsApp: ${esc(d.nome)} · ${brl(d.total)}`, `a ${esc(CFG.bot.nome)} anotou · clique para ver`, () => { CONV = d.conversa; ir('conversas'); }, 15000);
   if (CONV === d.conversa && VIEW === 'conversas') abrirConversa(CONV);
-  if (CFG && CFG.bot.imprimirAuto && EU.papel !== 'orion') imprimir(d.pedido); // imprime só no computador da loja
+  if (CFG && CFG.bot.imprimirAuto && EU.papel !== 'orion') imprimir(d.pedido, true); // imprime só no computador da loja
 });
 es.addEventListener('resgate', (e) => { const d = JSON.parse(e.data); aviso('ok', 'presente', 'verde', `${esc(d.nome)} trocou pontos`, `${esc(d.recompensa)} · código ${esc(d.codigo)}`, null, 6000); });
 function tema(t) {
