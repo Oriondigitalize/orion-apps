@@ -1030,6 +1030,7 @@ async function pedidos(q) {
     const ini = (nome[0] || '?').toUpperCase();
     return `<article class="pc s-${cls}">
     <header class="pc-cab"><span class="pc-av">${esc(ini)}</span><div class="pc-quem"><b>${esc(nome || 'Cliente sem nome')}</b><span>${p.cliente.telefone ? mascara(p.cliente.telefone) : ''}</span></div>${p.numero ? `<span class="pc-n" title="Número do pedido de hoje">nº ${esc(String(p.numero))}</span>` : ''}<span class="pc-st"><i></i>${esc(rot)}</span></header>
+    ${p.alterado ? `<div style="background:#d11;color:#fff;font-weight:900;padding:7px 10px;border-radius:8px;margin:8px 0 2px;text-align:center;letter-spacing:.3px">⚠ PEDIDO Nº ${esc(String(p.numero || ''))} ALTERADO${p.alteradoEm ? ' às ' + hhmm(p.alteradoEm) : ''} · imprimir de novo e jogar a comanda antiga fora</div>` : ''}
     <div class="pc-meta"><span>${haQuanto(p.data)}${Date.now() - Date.parse(p.data) < 864e5 ? ' · ' + hhmm(p.data) : ''}</span><span><b>${p.numero ? 'Pedido WhatsApp nº ' + esc(String(p.numero)) : 'Pedido #' + esc(String(p.id).slice(-4))}</b></span></div>
     <ul class="pc-itens">${(p.itens || []).map((i) => `<li><span class="pc-q">${Number(i.qtd) || 1}x</span><div><b>${esc(i.nome)}</b>${detTxt(i) ? `<small>${esc(detTxt(i))}</small>` : ''}</div><em>${brl((Number(i.valor) || 0) * (Number(i.qtd) || 1))}</em></li>`).join('')}</ul>
     <div class="pc-info">

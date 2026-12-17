@@ -21,6 +21,10 @@ hr { border: 0; border-top: 1px dashed #000; margin: 7px 0; }
 .tot { display: flex; justify-content: space-between; font: 900 20px Arial, sans-serif; margin-top: 4px; }
 /* nome, telefone, data/hora e valor em negrito forte (pedido do Chefe, 16/12/2026) */
 .dest { font: 900 16px/1.3 Arial, sans-serif; }
+.alt { background: #000; color: #fff; text-align: center; padding: 8px 6px; margin: 0 0 8px; font-weight: 900; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.alt b { display: block; font: 900 26px/1.1 Arial Black, Arial, sans-serif; }
+.alt span { display: block; font-size: 14px; margin-top: 4px; }
+.altx { border: 4px solid #000; text-align: center; padding: 6px; margin-top: 8px; font-weight: 900; font-size: 15px; }
 .obs { border: 2px solid #000; padding: 4px 6px; margin-top: 6px; font-weight: 700; }
 .peq { font-size: 11px; }
 .tela { font-family: system-ui, sans-serif; text-align: center; margin-top: 10px; color: #666; }
@@ -43,10 +47,11 @@ fetch('/api/pedidos/' + encodeURIComponent(q.get('id'))).then((r) => r.json()).t
   const tel = String(p.telefone || '').replace(/^55/, '').replace(/^(\d{2})(\d+)(\d{4})$/, '($1) $2-$3');
   const soma = (p.itens || []).reduce((s, i) => s + i.qtd * i.valor, 0);
   document.getElementById('c').innerHTML = `
+  ${p.alterado ? `<div class="alt"><b>⚠ PEDIDO ALTERADO ⚠</b><b>Nº ${String(p.numero || '').padStart(3, '0')}</b><span>JOGUE FORA A COMANDA ANTERIOR DO Nº ${esc(String(p.numero || ''))}<br>e faça por esta${p.alteradoEm ? ' · alterado às ' + new Date(p.alteradoEm).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) : ''}${p.alteracoes > 1 ? ' · ' + p.alteracoes + 'ª alteração' : ''}</span></div>` : ''}
   <div class="c"><div class="loja">${esc(String((p.loja && p.loja.nome) || '').toUpperCase())}</div><div class="peq">pedido pelo WhatsApp · anotado pela ${esc(p.anotadoPor || 'assistente')}</div>
   <div class="num">#${String(p.numero || '').padStart(3, '0')}</div>
   <div class="dest">${d.toLocaleDateString('pt-BR')} ${d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}</div>
-  <div class="tipo">${p.entrega === 'retirada' ? 'RETIRADA NO BALCÃO' : 'ENTREGA'}</div>${p.alterado ? '<div class="tipo">PEDIDO ALTERADO</div>' : ''}</div>
+  <div class="tipo">${p.entrega === 'retirada' ? 'RETIRADA NO BALCÃO' : 'ENTREGA'}</div></div>
   <hr>
   <div class="dest">Cliente: ${esc(p.nomeCliente || '-')}</div><div class="dest">Tel: ${esc(tel)}</div>
   ${p.endereco ? `<div><b>End.:</b> ${esc(p.endereco)}</div>` : ''}${p.referencia ? `<div><b>Ref.:</b> ${esc(p.referencia)}</div>` : ''}
@@ -57,6 +62,7 @@ fetch('/api/pedidos/' + encodeURIComponent(q.get('id'))).then((r) => r.json()).t
   ${p.entrega === 'retirada' ? '' : p.loja && p.loja.taxaEntrega === 0 ? '<div class="peq">entrega grátis</div>' : p.loja && p.loja.taxaEntrega ? `<div class="peq">+ taxa de entrega ${brl(p.loja.taxaEntrega)}</div>` : '<div class="peq">+ taxa de entrega do bairro</div>'}
   <div style="margin-top:4px"><b>Pagamento:</b> ${esc(pag[p.pagamento] || p.pagamento || '-')}${p.troco ? ` · troco p/ ${esc(p.troco)}` : ''}</div>
   ${p.obsEquipe ? `<div class="obs">OBS: ${esc(p.obsEquipe)}</div>` : ''}
+  ${p.alterado ? `<div class="altx">PEDIDO Nº ${esc(String(p.numero || ''))} ALTERADO · SUBSTITUI A COMANDA ANTERIOR</div>` : ''}
   <hr><div class="c peq">${esc(p.clube || 'Clube')}: este pedido vale ${p.pontos || 0} pontos</div>
   <div class="tela">prévia da comanda (80 mm)</div>`;
   if (q.get('imprimir')) setTimeout(() => window.print(), 300);
