@@ -33,7 +33,7 @@ hr { border: 0; border-top: 1px dashed #000; margin: 6px 0; }
 </head>
 <body>
 <div class="tela">
-  <label>Turno do dia <input type="date" id="dia"></label><br>
+  <input type="date" id="dia" hidden>
   <button onclick="window.print()">🖨️ Imprimir fechamento</button>
 </div>
 <div id="c">carregando…</div>
@@ -58,35 +58,17 @@ async function carregar() {
     lista.push(...r.itens); if (r.itens.length < 200) break;
   }
   const ps = lista.filter((p) => { const t = Date.parse(p.data); return t >= ini && t < fim; }).sort((x, y) => (x.numero || 0) - (y.numero || 0) || x.data.localeCompare(y.data));
-  const porPag = {}, ent = { n: 0, v: 0 }, ret = { n: 0, v: 0 };
-  let total = 0, abertos = 0;
-  for (const p of ps) {
-    const v = Number(p.total) || 0; total += v;
-    const k = PAG[p.pagamento] || 'A confirmar'; porPag[k] = porPag[k] || { n: 0, v: 0 }; porPag[k].n++; porPag[k].v += v;
-    const e = p.entrega === 'retirada' ? ret : ent; e.n++; e.v += v;
-    if (p.status === 'em preparo') abertos++;
-  }
+  const total = ps.reduce((t, p) => t + (Number(p.total) || 0), 0);
   const nome = (p) => String((p.cliente && p.cliente.nome) || p.nomeCliente || 'Cliente').replace(/^[^\p{L}\d]+/u, '').slice(0, 22);
   document.getElementById('c').innerHTML = `
-  <div class="c"><div class="loja">JP LANCHES</div><div class="tit">FECHAMENTO DE CAIXA</div>
-  <div>Turno de ${ini.toLocaleDateString('pt-BR')}</div><div class="peq">impresso ${new Date().toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}</div></div>
+  <div class="c"><div class="loja">JP LANCHES</div><div class="tit">FECHAMENTO DE CAIXA</div><div>${ini.toLocaleDateString('pt-BR')}</div></div>
   <hr>
   ${ps.length ? ps.map((p) => `<div class="p">
-    <div class="l1"><span>#${p.numero || '-'} · ${hhmm(p.data)} · ${esc(nome(p))}</span><span>${brl(p.total)}</span></div>
-    <div class="end">${p.entrega === 'retirada' ? 'RETIRADA NO BALCÃO' : esc(p.endereco || 'endereço não informado')}${p.referencia ? ' · ref.: ' + esc(p.referencia) : ''}</div>
-    <div class="end">${esc(PAG[p.pagamento] || 'pagamento a confirmar')}${p.pagamento === 'dinheiro' && p.troco && !/^(sem|n[aã]o)/i.test(p.troco) ? ' · troco p/ ' + esc(p.troco) : ''}${p.status === 'em preparo' ? ' · AINDA EM PREPARO' : ''}</div>
-    ${p.entrega === 'retirada' ? '' : '<div class="ent">Entregador: ______________________</div>'}
-  </div>`).join('') : '<div class="c">Nenhum pedido neste turno.</div>'}
-  <hr>
-  <div class="lin"><span>Pedidos</span><span>${ps.length}</span></div>
-  <div class="lin"><span>Entregas (${ent.n})</span><span>${brl(ent.v)}</span></div>
-  <div class="lin"><span>Retiradas (${ret.n})</span><span>${brl(ret.v)}</span></div>
-  <hr>
-  ${Object.entries(porPag).map(([k, o]) => `<div class="lin"><span>${k} (${o.n})</span><span>${brl(o.v)}</span></div>`).join('')}
-  <div class="tot"><span>TOTAL</span><span>${brl(total)}</span></div>
-  ${abertos ? `<div class="av">Atenção: ${abertos} pedido(s) ainda "em preparo" no painel. Confira se foram entregues.</div>` : ''}
-  <div class="peq" style="margin-top:6px">Cancelados não entram. Taxa de entrega não está somada (hoje a entrega é grátis).</div>
-  <hr><div class="c peq">Conferido por: ____________________</div>`;
+    <div class="l1"><span>#${p.numero || '-'} ${esc(nome(p))}</span><span>${brl(p.total)}</span></div>
+    <div class="end">${p.entrega === 'retirada' ? 'RETIRADA' : esc(p.endereco || 'sem endereço')} · ${esc(PAG[p.pagamento] || 'pagto ?')}</div>
+    ${p.entrega === 'retirada' ? '' : '<div class="ent">Entregador: ________________</div>'}
+  </div>`).join('') : '<div class="c">Nenhum pedido hoje.</div>'}
+  <div class="tot"><span>TOTAL (${ps.length})</span><span>${brl(total)}</span></div>`;
 }
 carregar().catch(() => { document.getElementById('c').textContent = 'Não deu para carregar os pedidos. Confira a internet e abra de novo.'; });
 </script>
