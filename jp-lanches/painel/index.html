@@ -1035,11 +1035,12 @@ async function pedidos(q) {
     const [cls, rot] = ST[p.status] || ['preparo', p.status];
     const nome = String(p.cliente.nome || '').replace(/^[^\p{L}\d]+/u, '').trim();
     const ini = (nome[0] || '?').toUpperCase();
-    return `<article class="pc s-${cls}">
+    const canc = p.status === 'cancelado';
+    return `<article class="pc s-${cls}"${canc ? ' style="opacity:.85;outline:3px solid #d11"' : ''}>
     <header class="pc-cab"><span class="pc-av">${esc(ini)}</span><div class="pc-quem"><b>${esc(nome || 'Cliente sem nome')}</b><span>${p.cliente.telefone ? mascara(p.cliente.telefone) : ''}</span></div>${p.numero ? `<span class="pc-n" title="Número do pedido de hoje">nº ${esc(String(p.numero))}</span>` : ''}<span class="pc-st"><i></i>${esc(rot)}</span></header>
-    ${p.alterado ? `<div style="background:#d11;color:#fff;font-weight:900;padding:7px 10px;border-radius:8px;margin:8px 0 2px;text-align:center;letter-spacing:.3px">${p.motivoAlteracao === 'PIX PAGO' ? '💰 PIX PAGO no pedido Nº ' + esc(String(p.numero || '')) : '⚠ PEDIDO Nº ' + esc(String(p.numero || '')) + ' ALTERADO'}${p.alteradoEm ? ' às ' + hhmm(p.alteradoEm) : ''}${p.motivoAlteracao === 'PIX PAGO' ? ' · imprimir a notinha nova e trocar na cozinha' : ' · imprimir de novo e jogar a comanda antiga fora'}</div>` : ''}
+    ${canc ? `<div style="background:#000;color:#fff;font-weight:900;font-size:16px;padding:9px 10px;border-radius:8px;margin:8px 0 2px;text-align:center;letter-spacing:.3px">❌ PEDIDO Nº ${esc(String(p.numero || ''))} CANCELADO${p.statusEm ? ' às ' + hhmm(p.statusEm) : ''}${/cliente/.test(p.statusPor || '') ? ' (o cliente pediu)' : ''} · TIRAR DA COZINHA</div>` : p.alterado ? `<div style="background:#d11;color:#fff;font-weight:900;padding:7px 10px;border-radius:8px;margin:8px 0 2px;text-align:center;letter-spacing:.3px">${p.motivoAlteracao === 'PIX PAGO' ? '💰 PIX PAGO no pedido Nº ' + esc(String(p.numero || '')) : '⚠ PEDIDO Nº ' + esc(String(p.numero || '')) + ' ALTERADO'}${p.alteradoEm ? ' às ' + hhmm(p.alteradoEm) : ''}${p.motivoAlteracao === 'PIX PAGO' ? ' · imprimir a notinha nova e trocar na cozinha' : ' · imprimir de novo e jogar a comanda antiga fora'}</div>` : ''}
     ${!p.controleImp ? '' : (() => { const novo = p.alteradoEm && (!p.impressoEm || p.impressoEm < p.alteradoEm); const nao = !p.impressoEm || novo;
-      return nao ? `<div style="background:#f59e0b;color:#000;font-weight:900;padding:6px 10px;border-radius:8px;margin:8px 0 2px;text-align:center">🖨 ${novo ? 'ALTERAÇÃO' : 'PEDIDO'} NÃO IMPRESSO${p.impressoEm ? ' (a versão anterior saiu às ' + hhmm(p.impressoEm) + ')' : ''}</div>`
+      return nao ? `<div style="background:#f59e0b;color:#000;font-weight:900;padding:6px 10px;border-radius:8px;margin:8px 0 2px;text-align:center">🖨 ${novo ? (p.motivoAlteracao === 'CANCELADO' ? 'CANCELAMENTO' : 'ALTERAÇÃO') : 'PEDIDO'} NÃO IMPRESSO${p.impressoEm ? ' (a versão anterior saiu às ' + hhmm(p.impressoEm) + ')' : ''}</div>`
         : `<div style="background:#16a34a;color:#fff;font-weight:800;padding:6px 10px;border-radius:8px;margin:8px 0 2px;text-align:center">✅ IMPRESSO às ${hhmm(p.impressoEm)}${p.impressoes > 1 ? ' · ' + p.impressoes + ' vezes' : ''}${p.impressoPor ? ' · ' + esc(p.impressoPor) : ''}</div>`; })()}
     <div class="pc-meta"><span>${haQuanto(p.data)}${Date.now() - Date.parse(p.data) < 864e5 ? ' · ' + hhmm(p.data) : ''}</span><span><b>${p.numero ? 'Pedido WhatsApp nº ' + esc(String(p.numero)) : 'Pedido #' + esc(String(p.id).slice(-4))}</b></span></div>
     <ul class="pc-itens">${(p.itens || []).map((i) => `<li><span class="pc-q">${Number(i.qtd) || 1}x</span><div><b>${esc(i.nome)}</b>${detTxt(i) ? `<small>${esc(detTxt(i))}</small>` : ''}</div><em>${brl((Number(i.valor) || 0) * (Number(i.qtd) || 1))}</em></li>`).join('')}</ul>
@@ -1772,7 +1773,7 @@ es.addEventListener('pedido-status', () => { contarPedidos(); if (VIEW === 'pedi
 es.addEventListener('pedido', (e) => {
   const d = JSON.parse(e.data); sino(d.pedido);
   contarPedidos(); if (VIEW === 'pedidos') pedidos();
-  aviso('ped', 'recibo', 'laranja', `${d.motivo === 'pago' ? 'Pix pago' : d.alterado ? 'Pedido alterado' : 'Pedido novo'}${d.numero ? ' nº ' + d.numero : ''} pelo WhatsApp: ${esc(d.nome)} · ${brl(d.total)}`, `a ${esc(CFG.bot.nome)} anotou · clique para ver`, () => { CONV = d.conversa; ir('conversas'); }, 15000);
+  aviso('ped', 'recibo', 'laranja', `${d.motivo === 'cancelado' ? 'Pedido CANCELADO' : d.motivo === 'pago' ? 'Pix pago' : d.alterado ? 'Pedido alterado' : 'Pedido novo'}${d.numero ? ' nº ' + d.numero : ''} pelo WhatsApp: ${esc(d.nome)} · ${brl(d.total)}`, `a ${esc(CFG.bot.nome)} anotou · clique para ver`, () => { CONV = d.conversa; ir('conversas'); }, 15000);
   if (CONV === d.conversa && VIEW === 'conversas') abrirConversa(CONV);
   if (CFG && CFG.bot.imprimirAuto && EU.papel !== 'orion') imprimir(d.pedido, true); // imprime só no computador da loja
 });
