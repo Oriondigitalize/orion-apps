@@ -1089,7 +1089,19 @@ function barraEncerrar() {
   const e = (CFG.bot && CFG.bot.encerrado) || {};
   const bt = (k, rot) => `<button class="pc-bt${e[k] ? ' enc-on' : ''}" onclick="encerrar('${k}', ${!e[k]})" title="${e[k] ? 'Encerrado: clique para reabrir' : 'Clique para encerrar: a Ju avisa o cliente na hora'}">${e[k] ? '⛔ ' + rot + ' ENCERRADA' + (k === 'expediente' ? '' : 'S') + ' · reabrir' : 'Encerrar ' + rot.toLowerCase() + (k === 'expediente' ? '' : 's')}</button>`;
   const algum = e.entrega || e.retirada || e.expediente;
-  return `<style>.enc-on{background:#d11!important;color:#fff!important;border-color:#d11!important;font-weight:900;animation:encPisca 1.2s infinite}@keyframes encPisca{50%{opacity:.6}}</style><div style="margin-top:10px;padding:8px 10px;border:2px solid ${algum ? '#d11' : 'var(--borda,#ddd)'};border-radius:10px;display:flex;gap:6px;flex-wrap:wrap;align-items:center"><b style="margin-right:4px">${algum ? '⛔ Loja com atendimento encerrado:' : 'Loja cheia?'}</b>${bt('entrega', 'ENTREGA')}${bt('retirada', 'RETIRADA')}${bt('expediente', 'EXPEDIENTE')}</div>`;
+  return `<style>.enc-on{background:#d11!important;color:#fff!important;border-color:#d11!important;font-weight:900;animation:encPisca 1.2s infinite}@keyframes encPisca{50%{opacity:.6}}</style><div style="margin-top:10px;padding:8px 10px;border:2px solid ${algum ? '#d11' : 'var(--borda,#ddd)'};border-radius:10px;display:flex;gap:6px;flex-wrap:wrap;align-items:center"><b style="margin-right:4px">${algum ? '⛔ Loja com atendimento encerrado:' : 'Loja cheia?'}</b>${bt('entrega', 'ENTREGA')}${bt('retirada', 'RETIRADA')}${bt('expediente', 'EXPEDIENTE')}</div>${barraTempo()}`;
+}
+// Tempo de entrega rápido (Chefe, 17/12): às 18h volta sozinho pra 40 a 60 min; o dono muda aqui conforme o movimento
+function barraTempo() {
+  const mn = Number(CFG.loja.tempoEntregaMin) || 0, mx = Number(CFG.loja.tempoEntrega) || 60;
+  const op = [[40, 60], [60, 80], [80, 100], [100, 120]];
+  return `<div style="margin-top:8px;padding:8px 10px;border:2px solid var(--borda,#ddd);border-radius:10px;display:flex;gap:6px;flex-wrap:wrap;align-items:center"><b style="margin-right:4px">🛵 Tempo de entrega que a ${esc(CFG.bot.nome)} fala:</b>${op.map(([a, b]) => `<button class="pc-bt${a === mn && b === mx ? ' prim' : ''}" onclick="tempoRapido(${a},${b})">${a} a ${b} min</button>`).join('')}${op.some(([a, b]) => a === mn && b === mx) ? '' : `<span class="muted">agora: ${mn ? mn + ' a ' : ''}${mx} min</span>`}<span class="muted" style="flex-basis:100%;font-size:12px">Às 18h volta sozinho pra 40 a 60 min. Antes das 19h ela conta o prazo a partir das 19h.</span></div>`;
+}
+async function tempoRapido(a, b) {
+  const r = await api('/api/entrega', { method: 'PUT', body: { tempoEntrega: b, tempoEntregaMin: a, taxaEntrega: CFG.loja.taxaEntrega || 0, tempoRetirada: Number(CFG.loja.tempoRetirada) || 30 } });
+  if (r && r.ok) { CFG.loja.tempoEntregaMin = r.tempoEntregaMin; CFG.loja.tempoEntrega = r.tempoEntrega; toast(`A ${CFG.bot.nome} agora fala entrega de ${a} a ${b} minutos`); }
+  else toast((r && r.erro) || 'Não consegui salvar');
+  if (VIEW === 'pedidos') pedidos();
 }
 async function encerrar(tipo, ligar) {
   const nome = { entrega: 'as entregas', retirada: 'as retiradas', expediente: 'o expediente (nenhum pedido novo)' }[tipo];
@@ -1449,7 +1461,8 @@ async function whatsapp() {
   $('#main').innerHTML = `<div class="cab"><div><h1>WhatsApp</h1><p>Cada número conecta como aparelho extra (igual WhatsApp Web). A ${esc(CFG.bot.nome)} responde pelo mesmo número em que a pessoa escreveu.</p></div><button class="btn v" data-so-orion onclick="waNovo()">${ic('mais', 'p')}Adicionar número</button></div>
   <div class="box" style="margin-bottom:16px"><h3><span class="t">Entrega e retirada</span></h3><p class="muted">O que a ${esc(CFG.bot.nome)} fala pro cliente. Mudou aqui, ela já fala o novo na próxima resposta.</p>
     <div class="form" style="display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end;margin-top:10px">
-    <label style="flex:1;min-width:180px">Tempo de entrega (minutos)<input id="tEnt" type="number" min="10" max="240" step="5" inputmode="numeric" value="${Number(CFG.loja.tempoEntrega) || 60}"></label>
+    <label style="flex:1;min-width:120px">Entrega de (min)<input id="tEntMin" type="number" min="0" max="240" step="5" inputmode="numeric" value="${Number(CFG.loja.tempoEntregaMin) || ''}" placeholder="opcional"></label>
+    <label style="flex:1;min-width:120px">até (minutos)<input id="tEnt" type="number" min="10" max="240" step="5" inputmode="numeric" value="${Number(CFG.loja.tempoEntrega) || 60}"></label>
     <label style="flex:1;min-width:180px">Taxa de entrega (R$, 0 = grátis)<input id="txEnt" inputmode="decimal" value="${CFG.loja.taxaEntrega == null ? '' : String(CFG.loja.taxaEntrega).replace('.', ',')}"></label>
     <div style="flex-basis:100%;height:0"></div>
     <label style="flex:1;min-width:180px">Tempo de retirada no balcão (minutos)<input id="tRet" type="number" min="5" max="240" step="5" inputmode="numeric" value="${Number(CFG.loja.tempoRetirada) || 30}"></label>
@@ -1637,8 +1650,9 @@ async function salvarEntrega() {
   if (!(tr >= 5 && tr <= 240)) return toast('Coloque um tempo de retirada entre 5 e 240 minutos');
   if (!(t >= 10 && t <= 240)) return toast('Coloque um tempo entre 10 e 240 minutos');
   if (!(tx >= 0)) return toast('Taxa inválida');
-  const r = await api('/api/entrega', { method: 'PUT', body: { tempoEntrega: t, taxaEntrega: tx, tempoRetirada: tr } });
-  if (r && r.ok) { CFG.loja.tempoEntrega = r.tempoEntrega; CFG.loja.taxaEntrega = r.taxaEntrega; CFG.loja.tempoRetirada = r.tempoRetirada; toast(`Salvo: entrega em ${r.tempoEntrega} min${r.taxaEntrega ? ', taxa R$ ' + r.taxaEntrega.toFixed(2).replace('.', ',') : ', sem taxa'} · retirada em ${r.tempoRetirada} min`); }
+  const tm = parseInt($('#tEntMin').value, 10) || 0;
+  const r = await api('/api/entrega', { method: 'PUT', body: { tempoEntrega: t, tempoEntregaMin: tm, taxaEntrega: tx, tempoRetirada: tr } });
+  if (r && r.ok) { CFG.loja.tempoEntregaMin = r.tempoEntregaMin; CFG.loja.tempoEntrega = r.tempoEntrega; CFG.loja.taxaEntrega = r.taxaEntrega; CFG.loja.tempoRetirada = r.tempoRetirada; toast(`Salvo: entrega em ${r.tempoEntregaMin ? r.tempoEntregaMin + ' a ' : ''}${r.tempoEntrega} min${r.taxaEntrega ? ', taxa R$ ' + r.taxaEntrega.toFixed(2).replace('.', ',') : ', sem taxa'} · retirada em ${r.tempoRetirada} min`); }
   else toast((r && r.erro) || 'Não consegui salvar');
 }
 async function salvarWa() {
@@ -1784,6 +1798,7 @@ es.addEventListener('wa-estado', (e) => {
   else if (!WA_CAIU && antes) toast('WhatsApp conectado de novo');
 });
 es.addEventListener('pedido-saipos', () => { if (VIEW === 'pedidos') pedidos(); });
+es.addEventListener('entrega', (e) => { try { Object.assign(CFG.loja, JSON.parse(e.data)); } catch {} if (VIEW === 'pedidos') pedidos(); });
 es.addEventListener('encerrado', (e) => { try { CFG.bot.encerrado = JSON.parse(e.data); } catch {} if (VIEW === 'pedidos') pedidos(); });
 es.addEventListener('pedido-status', () => { contarPedidos(); if (VIEW === 'pedidos') pedidos(); });
 es.addEventListener('pedido', (e) => {
