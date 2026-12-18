@@ -1699,7 +1699,9 @@ function dongI8(t) {
   g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.55, t + 0.07); g.gain.setValueAtTime(0.55, t + 0.13); g.gain.setTargetAtTime(0.0001, t + 0.13, 0.22);
   [[392, 1], [413, 0.22], [311, 0.12], [1176, 0.09]].forEach(([f, v]) => { const o = c.createOscillator(), gv = c.createGain(); o.type = 'sine'; o.frequency.value = f; gv.gain.value = v; o.connect(gv); gv.connect(g); o.start(t); o.stop(t + 1.4); });
 }
-function tocarSino() { const c = audio(); if (!c) return; try { const t = c.currentTime + 0.02; [0, 1.6, 3.2, 4.8].forEach((d) => dongI8(t + d)); } catch {} try { navigator.vibrate && navigator.vibrate([400, 150, 400, 150, 400, 150, 400]); } catch {} }
+let SOM_PED = null, SOM_PED_P = null;
+function carregarSomPedido() { const c = audio(); if (!c) return Promise.resolve(null); if (SOM_PED) return Promise.resolve(SOM_PED); if (!SOM_PED_P) SOM_PED_P = fetch('pedido.mp3?v=1').then((r) => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then((b) => new Promise((ok, no) => c.decodeAudioData(b, ok, no))).then((buf) => (SOM_PED = buf)).catch(() => { SOM_PED_P = null; return null; }); return SOM_PED_P; }
+function tocarSino() { const c = audio(); if (!c) return; carregarSomPedido().then((buf) => { try { if (buf) { const s = c.createBufferSource(); s.buffer = buf; s.connect(c.destination); s.start(c.currentTime + 0.02); } else { const t = c.currentTime + 0.02; [0, 1.6, 3.2, 4.8].forEach((d) => dongI8(t + d)); } } catch {} }); try { navigator.vibrate && navigator.vibrate([400, 150, 400, 150, 400, 150, 400]); } catch {} }
 function pararSino(id) { if (id) SINO_PEND.delete(id); if (!SINO_PEND.size) { clearInterval(tSino); tSino = null; } }
 function sino(id) {
   tocarSino(); proxSino = Date.now() + 60000;
@@ -1711,7 +1713,7 @@ function sino(id) {
     if (Date.now() >= proxSino) { tocarSino(); proxSino = Date.now() + 60000; }
   }, 5000);
 }
-function sinoTeste() { tocarSino(); toast('Esse é o aviso de pedido (som da BMW i8): toca uns 5 s e repete a cada 1 min até clicar em Imprimir no pedido'); }
+function sinoTeste() { tocarSino(); toast('Esse é o aviso de pedido (som original do cinto da BMW i8): toca uns 5 s e repete a cada 1 min até clicar em Imprimir no pedido'); }
 const es = new EventSource('/api/eventos');
 es.addEventListener('mensagem', (e) => {
   const d = JSON.parse(e.data);
